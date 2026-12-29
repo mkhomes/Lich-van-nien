@@ -1,0 +1,6 @@
+{
+  "name": "Lịch Vạn Niên",
+  "description": "Ứng dụng Lịch Vạn Niên, Tử Vi 12 Con Giáp và Phong Thủy Bát Trạch với giao diện Neumorphism tự động đổi theo mùa.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
