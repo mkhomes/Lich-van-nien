@@ -18,6 +18,7 @@
   const STORAGE_VK_ADDR = 'lvn_vk_address_v1';
   const STORAGE_VK_FAVS = 'lvn_vk_favs_v1';
   const STORAGE_VK_FONT = 'lvn_vk_fontsize_v1';
+  const STORAGE_FAMILY_CHILDREN = 'lvn_family_children_v1';
 
   // Pre-seeded realistic Vietnamese profiles for immediate exploration
   const DEFAULT_PROFILES = [
@@ -62,12 +63,20 @@
     profiles: loadJSON(STORAGE_PROFILES, DEFAULT_PROFILES),
     activeProfileId: loadJSON(STORAGE_ACTIVE_PROFILE, 'p-1980'),
     notes: loadJSON(STORAGE_NOTES, {}),
-    // Horoscope state
-    horoscopeMode: 'yearly',       // 'yearly' | 'lifetime' (Tử Vi Trọn Đời)
+    // Horoscope state (strictly isolated per mode so changing one never alters another)
+    horoscopeMode: 'yearly',       // 'yearly' | 'lifetime' | 'family'
     horoscopeScreen: 1,            // 1 (Overview Card) | 2 (Detailed Results)
-    horoscopeYear: now.getMonth() >= 9 ? now.getFullYear() + 1 : now.getFullYear(), // Default to upcoming Tet year (e.g. 2027)
-    previewZodiacYear: null,       // null = active profile birthYear; or custom year from 12-zodiac gallery
-    lifetimeGender: null,          // null = active profile gender; or 'male' | 'female' override in Lifetime mode
+    horoscopeYear: now.getMonth() >= 9 ? now.getFullYear() + 1 : now.getFullYear(),
+    previewZodiacYear: null,       // Isolated to 'yearly' mode
+    lifetimeYear: null,            // Isolated to 'lifetime' mode
+    lifetimeGender: null,          // Isolated to 'lifetime' mode
+    // Family (Vợ Chồng & Con Cái) state
+    familySubTab: 'couple',        // 'couple' | 'child' | 'planner'
+    familyHusbandYear: 1980,
+    familyWifeYear: 1982,
+    familyChildYear: 2027,
+    familyChildGender: 'male',
+    familyChildren: loadJSON(STORAGE_FAMILY_CHILDREN, []),
     // Bat Trach state
     houseDegree: 225,              // Default Tây Nam (225°)
     // Van Khan state
@@ -916,9 +925,13 @@
     const p = getActiveProfile();
     const profileLy = getProfileLunarYear(p);
     const ly = state.previewZodiacYear || profileLy;
+    const ltLy = state.lifetimeYear || profileLy;
     const activeGender = state.lifetimeGender || p.gender;
-    const isPreviewing = (state.previewZodiacYear !== null && state.previewZodiacYear !== profileLy)
-      || (state.horoscopeMode === 'lifetime' && state.lifetimeGender !== null && state.lifetimeGender !== p.gender);
+    const isPreviewing = state.horoscopeMode === 'lifetime'
+      ? ((state.lifetimeYear !== null && state.lifetimeYear !== profileLy)
+         || (state.lifetimeGender !== null && state.lifetimeGender !== p.gender))
+      : (state.previewZodiacYear !== null && state.previewZodiacYear !== profileLy);
+    const activeGalleryChi = E.getYearCanChi(state.horoscopeMode === 'lifetime' ? ltLy : ly).chi;
     const h = E.getHoroscope(ly, p.gender, state.horoscopeYear);
     const wrap = document.getElementById('horoscope-container');
 
@@ -943,8 +956,9 @@
     const modeSwitchHTML = `
       <div class="hs-mode-bar">
         <div class="hs-mode-switch neu-inset-sm" role="tablist" aria-label="Chế độ xem Tử Vi">
-          <button type="button" data-hs-mode="yearly" class="${state.horoscopeMode === 'yearly' ? 'active' : ''}">Vận Hạn Theo Năm</button>
-          <button type="button" data-hs-mode="lifetime" class="${state.horoscopeMode === 'lifetime' ? 'active' : ''}">✦ Tử Vi Trọn Đời</button>
+          <button type="button" data-hs-mode="yearly" class="${state.horoscopeMode === 'yearly' ? 'active' : ''}">Vận Hạn Năm</button>
+          <button type="button" data-hs-mode="lifetime" class="${state.horoscopeMode === 'lifetime' ? 'active' : ''}">✦ Trọn Đời</button>
+          <button type="button" data-hs-mode="family" class="${state.horoscopeMode === 'family' ? 'active' : ''}">♥ Vợ Chồng &amp; Con</button>
         </div>
         ${state.horoscopeMode === 'yearly' && state.horoscopeScreen === 1 ? `
           <div class="hs-year-controls">
@@ -981,7 +995,7 @@
             const slug = E.ZODIAC_SLUGS[idx];
             const animal = E.ZODIAC_ANIMALS[idx];
             const targetYear = E.getYearCanChi(profileLy).chi === idx ? profileLy : sampleYearsByChi[idx];
-            const isSelected = h.userCC.chi === idx;
+            const isSelected = activeGalleryChi === idx;
             return `
               <button type="button" class="zodiac-chip-btn ${isSelected ? 'active' : ''}" data-pick-zodiac-year="${targetYear}" title="Xem tử vi tuổi ${chiName} (${animal})">
                 ${V.renderZodiacAvatar(slug, animal, 'md')}
@@ -992,9 +1006,320 @@
         </div>
       </div>`;
 
-    if (state.horoscopeMode === 'lifetime' && window.TuViTronDoi) {
+    if (state.horoscopeMode === 'family' && window.TuoiGiaDao) {
+      // MÀN HÌNH 3: XEM TUỔI VỢ CHỒNG & CON CÁI (GIA ĐẠO)
+      const GD = window.TuoiGiaDao;
+      const hY = state.familyHusbandYear;
+      const wY = state.familyWifeYear;
+      const cY = state.familyChildYear;
+      const cG = state.familyChildGender;
+
+      const subTabsHTML = `
+        <div class="gd-subtabs neu-inset-sm" role="tablist" aria-label="Mục con Gia Đạo">
+          <button type="button" data-gd-sub="couple" class="${state.familySubTab === 'couple' ? 'active' : ''}">♥ Tuổi Vợ Chồng</button>
+          <button type="button" data-gd-sub="child" class="${state.familySubTab === 'child' ? 'active' : ''}">👶 Tuổi Con Với Bố Mẹ</button>
+          <button type="button" data-gd-sub="planner" class="${state.familySubTab === 'planner' ? 'active' : ''}">✦ Chọn Năm Sinh Con</button>
+        </div>`;
+
+      const couplePickerHTML = `
+        <div class="td-picker-bar neu-inset-sm">
+          <label class="td-picker-group">
+            <span>Tuổi Chồng / Bố:</span>
+            <select id="gd-husband-year" class="neu-select" style="min-width:150px;" aria-label="Chọn năm sinh Chồng hoặc Bố">
+              ${renderYearOptions(1940, 2020, hY, true)}
+            </select>
+          </label>
+          <label class="td-picker-group">
+            <span>Tuổi Vợ / Mẹ:</span>
+            <select id="gd-wife-year" class="neu-select" style="min-width:150px;" aria-label="Chọn năm sinh Vợ hoặc Mẹ">
+              ${renderYearOptions(1940, 2020, wY, true)}
+            </select>
+          </label>
+          ${state.familySubTab === 'child' ? `
+            <label class="td-picker-group">
+              <span>Tuổi Con:</span>
+              <select id="gd-child-year" class="neu-select" style="min-width:146px;" aria-label="Chọn năm sinh Con">
+                ${renderYearOptions(1985, 2040, cY, true)}
+              </select>
+            </label>
+            <label class="td-picker-group">
+              <span>Giới tính con:</span>
+              <select id="gd-child-gender" class="neu-select" style="width:110px;" aria-label="Chọn giới tính Con">
+                <option value="male" ${cG === 'male' ? 'selected' : ''}>Bé Trai</option>
+                <option value="female" ${cG === 'female' ? 'selected' : ''}>Bé Gái</option>
+              </select>
+            </label>` : ''}
+        </div>`;
+
+      let bodyHTML = '';
+      if (state.familySubTab === 'couple') {
+        const res = GD.evaluateCouple(hY, wY);
+        bodyHTML = `
+          <div class="gd-couple-hero neu-raised">
+            <div class="gd-person-box">
+              <span class="gd-person-role">Chồng (Nam mạng)</span>
+              ${V.renderZodiacAvatar(res.husband.cc.slug, res.husband.cc.animal, 'lg')}
+              <div class="gd-person-name">${escapeHTML(res.husband.cc.name)} (${hY})</div>
+              <div class="gd-person-meta">Mệnh ${escapeHTML(res.husband.cc.napAm.name)}<br/>Cung ${escapeHTML(res.husband.cp.quai.name)} (${escapeHTML(res.husband.cp.quai.group)})</div>
+            </div>
+
+            <div class="gd-score-center neu-inset-sm">
+              <div style="font-size:11px;font-weight:800;letter-spacing:0.06em;color:var(--text-muted);text-transform:uppercase;">Điểm Hòa Hợp</div>
+              <div class="gd-score-big">${res.totalScore.toFixed(1)}<small>/10</small></div>
+              <span class="rating-pill ${res.rating.tone}" style="font-size:11px;padding:4px 10px;">${escapeHTML(res.rating.label)}</span>
+              <span style="font-size:11.5px;font-weight:700;color:var(--accent-strong);">Cung ${escapeHTML(res.duNien.name)}</span>
+            </div>
+
+            <div class="gd-person-box">
+              <span class="gd-person-role">Vợ (Nữ mạng)</span>
+              ${V.renderZodiacAvatar(res.wife.cc.slug, res.wife.cc.animal, 'lg')}
+              <div class="gd-person-name">${escapeHTML(res.wife.cc.name)} (${wY})</div>
+              <div class="gd-person-meta">Mệnh ${escapeHTML(res.wife.cc.napAm.name)}<br/>Cung ${escapeHTML(res.wife.cp.quai.name)} (${escapeHTML(res.wife.cp.quai.group)})</div>
+            </div>
+          </div>
+
+          <div class="td-section-card neu-raised">
+            <h3><span>☯</span> Phân Tích 5 Tiêu Chuẩn Hôn Nhân Cổ Truyền</h3>
+            <div class="gd-pillars-list">
+              ${res.pillars.map(pl => {
+                const pct = Math.round((pl.score / pl.maxScore) * 100);
+                return `
+                  <div class="gd-pillar-row neu-inset-sm">
+                    <div class="gd-pillar-head">
+                      <strong>${escapeHTML(pl.title)}</strong>
+                      <span class="dir-star-tag ${pl.tone === 'great' || pl.tone === 'good' ? 'good' : pl.tone === 'bad' ? 'bad' : 'neutral'}">${pl.score.toFixed(1)} / ${pl.maxScore.toFixed(1)}đ • ${escapeHTML(pl.label)}</span>
+                    </div>
+                    <div class="gd-pillar-sub">${escapeHTML(pl.detail)}</div>
+                    <div class="gd-bar-track"><div class="gd-bar-fill ${pl.tone}" style="width:${pct}%;"></div></div>
+                    <p>${escapeHTML(pl.desc)}</p>
+                  </div>`;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="td-section-card neu-raised">
+            <h3><span>✦</span> Lời Khuyên &amp; Hóa Giải Phong Thủy Gia Đạo</h3>
+            ${res.thongQuan ? `
+              <div class="gd-tq-banner">
+                <strong>✦ Gợi ý Thông Quan Hóa Giải:</strong> Bản mệnh Chồng (${escapeHTML(res.husband.cc.napAm.element)}) &amp; Vợ (${escapeHTML(res.wife.cc.napAm.element)}) có chiều tương khắc — ưu tiên sinh con mang hành <strong>${escapeHTML(res.thongQuan.mediator)}</strong> (<em>${escapeHTML(res.thongQuan.cycle)}</em>) để hóa giải tự nhiên và gia tăng phúc khí!
+              </div>` : ''}
+            <div class="gd-remedy-list">
+              ${res.remedies.map(r => `<div class="gd-remedy-item neu-inset-sm">${escapeHTML(r)}</div>`).join('')}
+            </div>
+            <div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;">
+              <button type="button" class="neu-btn neu-btn-primary" data-gd-sub="planner" style="font-size:12.5px;padding:8px 16px;">✦ Xem gợi ý năm sinh con đẹp (2026–2035) ›</button>
+              <button type="button" class="neu-btn" data-gd-sub="child" style="font-size:12.5px;padding:8px 16px;">👶 Chấm điểm tuổi con đã sinh</button>
+            </div>
+          </div>`;
+      } else if (state.familySubTab === 'child') {
+        const ch = GD.evaluateChild(hY, wY, cY, cG);
+        const renderSide = (title, side, parentCC) => `
+          <div class="gd-side-card neu-raised">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+              <div>
+                <strong style="font-size:14.5px;display:block;">${escapeHTML(title)}</strong>
+                <span style="font-size:11.8px;color:var(--text-muted);">${escapeHTML(parentCC.name)} (${escapeHTML(parentCC.napAm.name)})</span>
+              </div>
+              <span class="rating-pill ${side.rating.tone}" style="font-size:12px;padding:4px 11px;">${side.score.toFixed(1)}/10</span>
+            </div>
+            ${side.items.map(it => `
+              <div class="gd-side-item neu-inset-sm">
+                <div>
+                  <strong style="display:block;font-size:12.2px;">${escapeHTML(it.title)}</strong>
+                  <span style="font-size:11.2px;color:var(--text-muted);">${escapeHTML(it.val)}</span>
+                </div>
+                <span class="dir-star-tag ${it.tone === 'great' || it.tone === 'good' ? 'good' : it.tone === 'bad' ? 'bad' : 'neutral'}">${escapeHTML(it.label)}</span>
+              </div>`).join('')}
+          </div>`;
+
+        bodyHTML = `
+          <div class="td-hero-card neu-raised">
+            <div class="td-hero-top">
+              <div class="td-hero-info">
+                <span class="horoscope-badge-top" style="margin-bottom:6px;">👶 ĐÁNH GIÁ HÒA HỢP CON ↔ BỐ MẸ</span>
+                <h2 class="hs1-age-title">${cG === 'female' ? 'Bé Gái' : 'Bé Trai'} ${escapeHTML(ch.child.cc.name)} (${cY})</h2>
+                <div class="hs1-age-meta">Mệnh ${escapeHTML(ch.child.cc.napAm.name)} (${escapeHTML(ch.child.cc.napAm.element)}) • Cung ${escapeHTML(ch.child.cp.quai.name)} (${escapeHTML(ch.child.cp.quai.group)})</div>
+                <div class="rating-row" style="margin-top:10px;">
+                  <span class="rating-pill ${ch.rating.tone}">${ch.totalScore.toFixed(1)}/10 • ${escapeHTML(ch.rating.label)}</span>
+                </div>
+                <div class="td-meta-pills">
+                  ${ch.tags.map(t => `<span class="td-meta-pill accent">✦ ${escapeHTML(t)}</span>`).join('')}
+                </div>
+              </div>
+              ${V.renderZodiacAvatar(ch.child.cc.slug, ch.child.cc.animal, 'lg')}
+            </div>
+
+            ${ch.isThongQuan && ch.thongQuanInfo ? `
+              <div class="gd-tq-banner" style="margin-top:14px;margin-bottom:0;">
+                <strong>✦ CẦU NỐI THÔNG QUAN ĐẠI CÁT (+1.5đ):</strong> Bé mang hành <strong>${escapeHTML(ch.child.cc.napAm.element)}</strong> đứng đúng vị trí trung gian hóa giải xung khắc Bố – Mẹ (<em>${escapeHTML(ch.thongQuanInfo.cycle)}</em>), giúp gia đạo hòa thuận và tài vận hanh thông!
+              </div>` : ''}
+          </div>
+
+          <div class="td-grid-2">
+            ${renderSide('Hòa hợp với Bố', ch.withFather, ch.father.cc)}
+            ${renderSide('Hòa hợp với Mẹ', ch.withMother, ch.mother.cc)}
+          </div>
+
+          <!-- Danh sách các con trong gia đình (Lưu LocalStorage) -->
+          <div class="td-section-card neu-raised">
+            <h3><span>👨‍👩‍👧‍👦</span> Danh Sách Các Con Trong Gia Đình</h3>
+            ${state.familyChildren.length ? `
+              <div class="gd-children-grid">
+                ${state.familyChildren.map((item, idx) => {
+                  const ev = GD.evaluateChild(hY, wY, item.year, item.gender);
+                  const isCur = item.year === cY && item.gender === cG;
+                  return `
+                    <div class="gd-child-card ${isCur ? 'active neu-raised-sm' : 'neu-inset-sm'}" data-pick-child="${idx}">
+                      <div>
+                        <strong style="display:block;font-size:13px;">${escapeHTML(item.name)} (${item.year})</strong>
+                        <span style="font-size:11.5px;color:var(--text-secondary);">${item.gender === 'female' ? 'Bé Gái' : 'Bé Trai'} • ${escapeHTML(ev.child.cc.name)} • <b style="color:var(--accent-strong);">${ev.totalScore.toFixed(1)}/10</b></span>
+                      </div>
+                      <button type="button" class="profile-delete-btn" data-del-child="${idx}" title="Xóa bé khỏi danh sách">×</button>
+                    </div>`;
+                }).join('')}
+              </div>` : `<p style="font-size:12.5px;color:var(--text-muted);margin-bottom:12px;">Lưu thông tin các bé (Bé 1, Bé 2...) để so sánh nhanh độ hòa hợp của từng bé với Bố Mẹ.</p>`}
+
+            <form id="gd-add-child-form" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+              <input id="gd-child-name" type="text" class="neu-input" placeholder="Tên gọi ở nhà (VD: Bé Bông)" style="flex:1;min-width:160px;height:38px;" required />
+              <button type="submit" class="neu-btn neu-btn-primary" style="height:38px;padding:0 16px;font-size:12.5px;">+ Lưu bé (${cY} • ${cG === 'female' ? 'Gái' : 'Trai'})</button>
+            </form>
+          </div>`;
+      } else {
+        // CHẾ ĐỘ 3: GỢI Ý NĂM SINH CON TỐT NHẤT (2026 – 2035)
+        const rec = GD.recommendChildYears(hY, wY, 2026, 2035);
+        const hCC = E.getYearCanChi(hY);
+        const wCC = E.getYearCanChi(wY);
+        const tq = GD.getThongQuanElement(hCC.napAm.element, wCC.napAm.element);
+
+        bodyHTML = `
+          <div class="td-section-card neu-raised">
+            <h3><span>✦</span> Top 3 Năm Sinh Con Đẹp Nhất (2026 – 2035)</h3>
+            <p class="td-lead-text" style="margin-bottom:14px;">
+              Tự động chấm điểm cả 10 năm tới cho Bố <strong>${escapeHTML(hCC.name)} (${hY})</strong> và Mẹ <strong>${escapeHTML(wCC.name)} (${wY})</strong>.
+              ${tq ? `Ưu tiên năm hành <strong>${escapeHTML(tq.mediator)}</strong> để làm cầu nối Thông Quan (<em>${escapeHTML(tq.cycle)}</em>).` : ''}
+            </p>
+
+            <div class="gd-planner-top3">
+              ${rec.top3.map((item, rank) => `
+                <div class="gd-top-card neu-raised-sm" data-inspect-child-year="${item.year}">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                    <span class="horoscope-badge-top" style="margin:0;padding:3px 9px;font-size:10.5px;">Hạng #${rank + 1}</span>
+                    <strong style="font-size:17px;color:var(--accent-strong);">${item.avgScore.toFixed(1)}/10</strong>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:10px;margin:4px 0;">
+                    ${V.renderZodiacAvatar(item.cc.slug, item.cc.animal, 'sm')}
+                    <div>
+                      <strong style="display:block;font-size:14.5px;">Năm ${item.year} (${escapeHTML(item.cc.name)})</strong>
+                      <span style="font-size:11.5px;color:var(--text-secondary);">Mệnh ${escapeHTML(item.cc.napAm.name)}</span>
+                    </div>
+                  </div>
+                  ${item.isThongQuan ? `<span class="dir-star-tag good" style="align-self:flex-start;">✦ Thông Quan Hóa Giải</span>` : ''}
+                  <span style="font-size:11.5px;color:var(--text-muted);">${escapeHTML(item.genderNote)} • Trai ${item.boyScore.toFixed(1)} / Gái ${item.girlScore.toFixed(1)}</span>
+                </div>`).join('')}
+            </div>
+
+            <div class="tuvi2027-sec-title" style="margin-bottom:10px;">Bảng so sánh đầy đủ 10 năm (2026 – 2035) — Chạm năm bất kỳ để xem chi tiết</div>
+            <div class="gd-planner-list">
+              ${rec.list.map(item => `
+                <div class="gd-year-row neu-inset-sm" data-inspect-child-year="${item.year}">
+                  <div>
+                    <strong style="font-size:13.5px;display:block;">${item.year} — ${escapeHTML(item.cc.name)} (${escapeHTML(item.cc.napAm.element)})</strong>
+                    <span style="font-size:11.5px;color:var(--text-secondary);">
+                      Bố ${item.fatherScore.toFixed(1)}đ • Mẹ ${item.motherScore.toFixed(1)}đ${item.isThongQuan ? ' • ✦ Thông Quan' : ''}
+                    </span>
+                  </div>
+                  <span class="dir-star-tag ${item.avgScore >= 6.5 ? 'good' : item.avgScore < 4.8 ? 'bad' : 'neutral'}">${item.avgScore.toFixed(1)}/10</span>
+                </div>`).join('')}
+            </div>
+          </div>`;
+      }
+
+      wrap.innerHTML = `
+        <div class="horoscope-screen">
+          ${modeSwitchHTML}
+          ${subTabsHTML}
+          ${couplePickerHTML}
+          ${bodyHTML}
+        </div>`;
+
+      // Bind Family sub-tabs & pickers
+      wrap.querySelectorAll('[data-gd-sub]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.familySubTab = btn.dataset.gdSub;
+          renderHoroscopeModule();
+        });
+      });
+      const hSel = document.getElementById('gd-husband-year');
+      if (hSel) {
+        hSel.addEventListener('change', () => {
+          state.familyHusbandYear = parseInt(hSel.value, 10);
+          renderHoroscopeModule();
+        });
+      }
+      const wSel = document.getElementById('gd-wife-year');
+      if (wSel) {
+        wSel.addEventListener('change', () => {
+          state.familyWifeYear = parseInt(wSel.value, 10);
+          renderHoroscopeModule();
+        });
+      }
+      const cSel = document.getElementById('gd-child-year');
+      if (cSel) {
+        cSel.addEventListener('change', () => {
+          state.familyChildYear = parseInt(cSel.value, 10);
+          renderHoroscopeModule();
+        });
+      }
+      const cgSel = document.getElementById('gd-child-gender');
+      if (cgSel) {
+        cgSel.addEventListener('change', () => {
+          state.familyChildGender = cgSel.value;
+          renderHoroscopeModule();
+        });
+      }
+      const addChildForm = document.getElementById('gd-add-child-form');
+      if (addChildForm) {
+        addChildForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const nameInput = document.getElementById('gd-child-name');
+          const name = nameInput ? nameInput.value.trim() : '';
+          if (!name) return;
+          state.familyChildren.push({ name, year: state.familyChildYear, gender: state.familyChildGender });
+          saveJSON(STORAGE_FAMILY_CHILDREN, state.familyChildren);
+          renderHoroscopeModule();
+        });
+      }
+      wrap.querySelectorAll('[data-pick-child]').forEach(card => {
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('[data-del-child]')) return;
+          const idx = parseInt(card.dataset.pickChild, 10);
+          const item = state.familyChildren[idx];
+          if (item) {
+            state.familyChildYear = item.year;
+            state.familyChildGender = item.gender;
+            renderHoroscopeModule();
+          }
+        });
+      });
+      wrap.querySelectorAll('[data-del-child]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const idx = parseInt(btn.dataset.delChild, 10);
+          state.familyChildren.splice(idx, 1);
+          saveJSON(STORAGE_FAMILY_CHILDREN, state.familyChildren);
+          renderHoroscopeModule();
+        });
+      });
+      wrap.querySelectorAll('[data-inspect-child-year]').forEach(el => {
+        el.addEventListener('click', () => {
+          state.familyChildYear = parseInt(el.dataset.inspectChildYear, 10);
+          state.familySubTab = 'child';
+          renderHoroscopeModule();
+        });
+      });
+    } else if (state.horoscopeMode === 'lifetime' && window.TuViTronDoi) {
       // MÀN HÌNH TỬ VI TRỌN ĐỜI (60 HOA GIÁP × NAM/NỮ)
-      const lt = window.TuViTronDoi.getLifetimeHoroscope(ly, activeGender, now.getFullYear());
+      const lt = window.TuViTronDoi.getLifetimeHoroscope(ltLy, activeGender, now.getFullYear());
       const renderAgeChips = (list) => list.map(item => `
         <div class="td-age-chip neu-raised-sm">
           <strong>${escapeHTML(item.name)} (${item.year})</strong>
@@ -1010,7 +1335,7 @@
             <label class="td-picker-group">
               <span>Năm sinh:</span>
               <select id="td-year-select" class="neu-select" style="min-width:154px;" aria-label="Chọn năm sinh Âm lịch">
-                ${renderYearOptions(1920, 2035, ly, true)}
+                ${renderYearOptions(1920, 2035, ltLy, true)}
               </select>
             </label>
             <label class="td-picker-group">
@@ -1174,7 +1499,7 @@
       document.getElementById('td-year-select').addEventListener('change', (e) => {
         const yr = parseInt(e.target.value, 10);
         if (!isNaN(yr) && yr >= 1920 && yr <= 2035) {
-          state.previewZodiacYear = yr === profileLy ? null : yr;
+          state.lifetimeYear = yr === profileLy ? null : yr;
           renderHoroscopeModule();
         }
       });
@@ -1511,7 +1836,11 @@
     wrap.querySelectorAll('[data-pick-zodiac-year]').forEach(btn => {
       btn.addEventListener('click', () => {
         const picked = parseInt(btn.dataset.pickZodiacYear, 10);
-        state.previewZodiacYear = picked === profileLy ? null : picked;
+        if (state.horoscopeMode === 'lifetime') {
+          state.lifetimeYear = picked === profileLy ? null : picked;
+        } else {
+          state.previewZodiacYear = picked === profileLy ? null : picked;
+        }
         renderHoroscopeModule();
       });
     });
@@ -1519,8 +1848,12 @@
     const resetBtn = document.getElementById('reset-profile-zodiac');
     if (resetBtn) {
       resetBtn.addEventListener('click', () => {
-        state.previewZodiacYear = null;
-        state.lifetimeGender = null;
+        if (state.horoscopeMode === 'lifetime') {
+          state.lifetimeYear = null;
+          state.lifetimeGender = null;
+        } else {
+          state.previewZodiacYear = null;
+        }
         renderHoroscopeModule();
       });
     }
@@ -2313,7 +2646,7 @@
         return true;
       }
     }
-    if (state.activeTab === 'horoscope' && state.horoscopeMode === 'lifetime') {
+    if (state.activeTab === 'horoscope' && (state.horoscopeMode === 'lifetime' || state.horoscopeMode === 'family')) {
       state.horoscopeMode = 'yearly';
       renderHoroscopeModule();
       window.scrollTo({ top: 0, behavior: 'smooth' });

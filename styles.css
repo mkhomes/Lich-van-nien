@@ -3856,6 +3856,294 @@ body {
   }
 }
 
+/* =====================================================================
+   XEM TUỔI VỢ CHỒNG & CON CÁI (GIA ĐẠO)
+   ===================================================================== */
+.gd-subtabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 5px;
+  border-radius: 18px;
+  margin-bottom: 16px;
+}
+
+.gd-subtabs button {
+  border: none;
+  background: transparent;
+  padding: 8px 14px;
+  border-radius: 14px;
+  font-family: inherit;
+  font-size: 12.6px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.gd-subtabs button.active {
+  background: var(--surface);
+  color: var(--accent-strong);
+  box-shadow:
+    3px 3px 8px var(--neu-dark),
+    -3px -3px 8px var(--neu-light);
+}
+
+.gd-couple-hero {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  padding: 22px 24px;
+  border-radius: 26px;
+  margin-bottom: 18px;
+}
+
+.gd-person-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.gd-person-role {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.gd-person-name {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.gd-person-meta {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.gd-score-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 14px 18px;
+  border-radius: 22px;
+  min-width: 156px;
+}
+
+.gd-score-big {
+  font-family: ui-serif, 'New York', 'Noto Serif', Cambria, 'Times New Roman', serif;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--accent-strong);
+}
+
+.gd-score-big small {
+  font-family: inherit;
+  font-size: 16px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.gd-pillars-list {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.gd-pillar-row {
+  padding: 13px 15px;
+  border-radius: 16px;
+}
+
+.gd-pillar-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+
+.gd-pillar-head strong {
+  font-size: 13.5px;
+  font-weight: 800;
+}
+
+.gd-pillar-sub {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent-strong);
+  margin-bottom: 4px;
+}
+
+.gd-pillar-row p {
+  font-size: 12.2px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.gd-bar-track {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.22);
+  overflow: hidden;
+  margin: 6px 0;
+}
+
+.gd-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+}
+.gd-bar-fill.great { background: linear-gradient(90deg, #d4952a, #10b981); }
+.gd-bar-fill.good  { background: #10b981; }
+.gd-bar-fill.neutral { background: #64748b; }
+.gd-bar-fill.caution { background: #f59e0b; }
+.gd-bar-fill.bad   { background: #e05a5a; }
+
+.gd-remedy-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.gd-remedy-item {
+  padding: 12px 15px;
+  border-radius: 16px;
+  border-left: 3.5px solid var(--gold);
+  font-size: 12.8px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.gd-tq-banner {
+  padding: 12px 16px;
+  border-radius: 16px;
+  margin-bottom: 14px;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(212, 149, 42, 0.14));
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  font-size: 12.8px;
+  line-height: 1.55;
+  color: var(--text-primary);
+}
+
+.gd-side-card {
+  padding: 16px 18px;
+  border-radius: 22px;
+}
+
+.gd-side-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 11px;
+  border-radius: 12px;
+  margin-top: 7px;
+  font-size: 12.2px;
+}
+
+.gd-children-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.gd-child-card {
+  padding: 12px 14px;
+  border-radius: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.gd-child-card.active {
+  box-shadow:
+    inset 0 0 0 1.8px var(--gold),
+    4px 4px 10px var(--neu-dark),
+    -4px -4px 10px var(--neu-light);
+}
+
+.gd-planner-top3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.gd-top-card {
+  padding: 16px 14px;
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  cursor: pointer;
+  transition: transform 0.18s ease;
+}
+
+.gd-top-card:hover {
+  transform: translateY(-2px);
+}
+
+.gd-planner-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.gd-year-row {
+  padding: 12px 14px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+}
+
+@media (max-width: 720px) {
+  .hs-mode-switch {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .hs-mode-switch button {
+    padding: 8px 6px;
+    font-size: 11.4px;
+  }
+  .gd-subtabs {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .gd-subtabs button {
+    padding: 8px 5px;
+    font-size: 11.4px;
+    text-align: center;
+  }
+  .gd-couple-hero {
+    grid-template-columns: 1fr;
+    padding: 16px 14px;
+    gap: 12px;
+  }
+  .gd-planner-top3,
+  .gd-planner-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+
 
 
 
