@@ -63,9 +63,11 @@
     activeProfileId: loadJSON(STORAGE_ACTIVE_PROFILE, 'p-1980'),
     notes: loadJSON(STORAGE_NOTES, {}),
     // Horoscope state
+    horoscopeMode: 'yearly',       // 'yearly' | 'lifetime' (Tử Vi Trọn Đời)
     horoscopeScreen: 1,            // 1 (Overview Card) | 2 (Detailed Results)
     horoscopeYear: now.getMonth() >= 9 ? now.getFullYear() + 1 : now.getFullYear(), // Default to upcoming Tet year (e.g. 2027)
     previewZodiacYear: null,       // null = active profile birthYear; or custom year from 12-zodiac gallery
+    lifetimeGender: null,          // null = active profile gender; or 'male' | 'female' override in Lifetime mode
     // Bat Trach state
     houseDegree: 225,              // Default Tây Nam (225°)
     // Van Khan state
@@ -851,7 +853,9 @@
     const p = getActiveProfile();
     const profileLy = getProfileLunarYear(p);
     const ly = state.previewZodiacYear || profileLy;
-    const isPreviewing = state.previewZodiacYear !== null && state.previewZodiacYear !== profileLy;
+    const activeGender = state.lifetimeGender || p.gender;
+    const isPreviewing = (state.previewZodiacYear !== null && state.previewZodiacYear !== profileLy)
+      || (state.horoscopeMode === 'lifetime' && state.lifetimeGender !== null && state.lifetimeGender !== p.gender);
     const h = E.getHoroscope(ly, p.gender, state.horoscopeYear);
     const wrap = document.getElementById('horoscope-container');
 
@@ -859,14 +863,32 @@
     if (!yearOptions.includes(state.horoscopeYear)) yearOptions.push(state.horoscopeYear);
     yearOptions.sort((a, b) => a - b);
 
+    const modeSwitchHTML = `
+      <div class="hs-mode-bar">
+        <div class="hs-mode-switch neu-inset-sm" role="tablist" aria-label="Chế độ xem Tử Vi">
+          <button type="button" data-hs-mode="yearly" class="${state.horoscopeMode === 'yearly' ? 'active' : ''}">Vận Hạn Theo Năm</button>
+          <button type="button" data-hs-mode="lifetime" class="${state.horoscopeMode === 'lifetime' ? 'active' : ''}">✦ Tử Vi Trọn Đời</button>
+        </div>
+        ${state.horoscopeMode === 'yearly' && state.horoscopeScreen === 1 ? `
+          <div class="segmented-pill neu-inset-sm">
+            ${yearOptions.map(yr => `
+              <button type="button" class="${yr === state.horoscopeYear ? 'active' : ''}" data-hs-year="${yr}">
+                ${yr} ${E.getYearCanChi(yr).name}
+              </button>`).join('')}
+          </div>` : ''}
+      </div>`;
+
     // Representative adult birth years for all 12 Zodiacs (1984 Giáp Tý .. 1995 Ất Hợi)
     const sampleYearsByChi = [1984, 1985, 1986, 1987, 1988, 1989, 1990, 1991, 1980, 1981, 1982, 1983];
+    const gallerySub = state.horoscopeMode === 'lifetime'
+      ? 'Chạm linh vật bất kỳ để tra nhanh Tử Vi Trọn Đời theo con giáp'
+      : `Chạm linh vật bất kỳ để xem nhanh vận hạn năm ${state.horoscopeYear}`;
     const galleryHTML = `
       <div class="zodiac-gallery-card neu-raised">
         <div class="zodiac-gallery-head">
           <div>
             <strong style="font-size:13.5px;display:block;">Bộ Sưu Tập 12 Con Giáp Sứ Ngọc</strong>
-            <span style="font-size:11.5px;color:var(--text-muted);">Chạm linh vật bất kỳ để xem nhanh vận hạn năm ${state.horoscopeYear}</span>
+            <span style="font-size:11.5px;color:var(--text-muted);">${gallerySub}</span>
           </div>
           ${isPreviewing
             ? `<button type="button" id="reset-profile-zodiac" class="neu-btn" style="padding:6px 12px;font-size:11.5px;">↺ Về tuổi hồ sơ (${E.getYearCanChi(profileLy).name})</button>`
@@ -888,19 +910,204 @@
         </div>
       </div>`;
 
-    if (state.horoscopeScreen === 1) {
+    if (state.horoscopeMode === 'lifetime' && window.TuViTronDoi) {
+      // MÀN HÌNH TỬ VI TRỌN ĐỜI (60 HOA GIÁP × NAM/NỮ)
+      const lt = window.TuViTronDoi.getLifetimeHoroscope(ly, activeGender, now.getFullYear());
+      const renderAgeChips = (list) => list.map(item => `
+        <div class="td-age-chip neu-raised-sm">
+          <strong>${escapeHTML(item.name)} (${item.year})</strong>
+          <span>${escapeHTML(item.tag)}</span>
+        </div>`).join('');
+
+      wrap.innerHTML = `
+        <div class="horoscope-screen">
+          ${modeSwitchHTML}
+
+          <!-- Thanh chọn nhanh Năm sinh & Giới tính tra Tử Vi Trọn Đời -->
+          <form id="td-picker-form" class="td-picker-bar neu-inset-sm">
+            <label class="td-picker-group">
+              <span>Năm sinh Âm lịch:</span>
+              <input id="td-year-input" type="number" min="1920" max="2035" value="${ly}" class="neu-input" style="width:94px;" />
+            </label>
+            <label class="td-picker-group">
+              <span>Giới tính:</span>
+              <select id="td-gender-select" class="neu-select" style="width:110px;">
+                <option value="male" ${activeGender === 'male' ? 'selected' : ''}>Nam mạng</option>
+                <option value="female" ${activeGender === 'female' ? 'selected' : ''}>Nữ mạng</option>
+              </select>
+            </label>
+            <button type="submit" class="neu-btn neu-btn-primary" style="height:36px;padding:0 16px;font-size:12.5px;">Xem lá số trọn đời</button>
+          </form>
+
+          <!-- Hero Bản Mệnh Trọn Đời + 4 Câu Thơ -->
+          <div class="td-hero-card neu-raised">
+            <div class="td-hero-top">
+              <div class="td-hero-info">
+                <span class="horoscope-badge-top" style="margin-bottom:8px;">✦ TỬ VI TRỌN ĐỜI 60 HOA GIÁP</span>
+                <h2 class="hs1-age-title">Tuổi ${escapeHTML(lt.userCC.name)} — ${lt.birthYear}</h2>
+                <div class="hs1-age-meta">${escapeHTML(lt.genderLabel)} • Mệnh ${escapeHTML(lt.userCC.napAm.name)} (${escapeHTML(lt.napInfo.image)})</div>
+                <div class="td-meta-pills">
+                  <span class="td-meta-pill accent">Cung ${escapeHTML(lt.cungPhi.quai.name)} (${escapeHTML(lt.cungPhi.quai.group)})</span>
+                  <span class="td-meta-pill">Xương ${escapeHTML(lt.xuong)}</span>
+                  <span class="td-meta-pill">Tướng tinh ${escapeHTML(lt.tuongTinh)}</span>
+                  <span class="td-meta-pill">${escapeHTML(lt.conNha)}</span>
+                  ${lt.tvChart ? `<span class="td-meta-pill accent">${escapeHTML(lt.tvChart.cuc)} • Mệnh chủ ${escapeHTML(lt.tvChart.mc)}</span>` : ''}
+                </div>
+              </div>
+              ${V.renderZodiacAvatar(lt.userCC.slug, lt.userCC.animal, 'lg')}
+            </div>
+
+            <div class="td-poem-box neu-inset-sm" aria-label="Bốn câu thơ tổng luận trọn đời">
+              ${lt.poem.map(line => `<div class="td-poem-line">${escapeHTML(line)}</div>`).join('')}
+            </div>
+          </div>
+
+          <!-- 1. Tổng Quan Cuộc Đời & Cách Cục Bản Mệnh -->
+          <div class="td-section-card neu-raised">
+            <h3><span>✦</span> 1. Tổng Quan Cuộc Đời &amp; Cốt Cách</h3>
+            <p class="td-lead-text">${escapeHTML(lt.overviewText)}</p>
+            ${lt.tvChart && lt.tvChart.cc && lt.tvChart.cc.length ? `
+              <div style="margin-top:14px;">
+                <div class="tuvi2027-sec-title">Cách Cục Bản Mệnh (Hệ phái Thiên Lương — TuViMCP)</div>
+                <div class="tuvi2027-cachcuc-list">
+                  ${lt.tvChart.cc.map(cc => {
+                    const tone = cc[1].includes('Cát') ? 'good' : cc[1].includes('Hung') ? 'bad' : 'neutral';
+                    return `
+                      <div class="tuvi2027-cc-item neu-inset-sm">
+                        <div class="tuvi2027-cc-head">
+                          <strong>${escapeHTML(cc[0])}</strong>
+                          <span class="dir-star-tag ${tone}">${escapeHTML(cc[1])}</span>
+                        </div>
+                        <p>${escapeHTML(cc[2])}</p>
+                      </div>`;
+                  }).join('')}
+                </div>
+              </div>` : ''}
+          </div>
+
+          <!-- 2 & 3. Tình Duyên theo tháng sinh + Gia Đạo & Nghề Hợp Mệnh -->
+          <div class="td-grid-2">
+            <div class="td-section-card neu-raised" style="margin-bottom:0;">
+              <h3><span>♥</span> 2. Đường Tình Duyên (Theo Tháng Sinh Âm Lịch)</h3>
+              <div class="td-love-list">
+                <div class="td-love-item neu-inset-sm">
+                  <strong style="color:#059669;">Hạnh phúc trọn vẹn — Sinh tháng ${lt.loveGroups.oneHappiness.join(', ')} ÂL</strong>
+                  <p>Nhân duyên êm đềm, vợ chồng đồng lòng sớm gây dựng tổ ấm sung túc, ít sóng gió tình cảm.</p>
+                </div>
+                <div class="td-love-item neu-inset-sm">
+                  <strong style="color:var(--accent-strong);">2 lần thay đổi — Sinh tháng ${lt.loveGroups.twoChanges.join(', ')} ÂL</strong>
+                  <p>Trải qua một vài thử thách hiểu nhau thời trẻ trước khi gặp đúng người tri kỷ gắn bó bền lâu.</p>
+                </div>
+                <div class="td-love-item neu-inset-sm">
+                  <strong style="color:var(--bad);">3 lần thử thách — Sinh tháng ${lt.loveGroups.threeChanges.join(', ')} ÂL</strong>
+                  <p>Đường tình duyên nhiều cung bậc cảm xúc; cần giữ sự điềm tĩnh, thấu hiểu và tránh kết hôn vội vàng.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="td-section-card neu-raised" style="margin-bottom:0;">
+              <h3><span>◆</span> 3. Gia Đạo, Công Danh &amp; Nghề Hợp Mệnh</h3>
+              <p class="td-lead-text">${escapeHTML(lt.familyCareerText)}</p>
+              <div style="margin-top:12px;">
+                <div class="tuvi2027-sec-title" style="margin-bottom:6px;">Lĩnh vực sự nghiệp vượng tài (Hành ${escapeHTML(lt.userCC.napAm.element)})</div>
+                <div class="td-career-pills">
+                  ${lt.napInfo.careers.map(c => `<span class="td-career-pill neu-raised-sm">${escapeHTML(c)}</span>`).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. Tuổi Hợp Làm Ăn — Kết Hôn — Tuổi Đại Kỵ -->
+          <div class="td-section-card neu-raised">
+            <h3><span>☯</span> 4. Tuổi Hợp Làm Ăn, Kết Hôn &amp; Tuổi Đại Kỵ</h3>
+            <div class="td-compat-grid">
+              <div class="td-compat-col neu-inset-sm">
+                <h4 class="good">✦ Tuổi Hợp Làm Ăn</h4>
+                ${renderAgeChips(lt.compat.business)}
+              </div>
+              <div class="td-compat-col neu-inset-sm">
+                <h4 class="gold">♥ Tuổi Hợp Kết Hôn</h4>
+                ${renderAgeChips(lt.compat.marriage)}
+              </div>
+              <div class="td-compat-col neu-inset-sm">
+                <h4 class="bad">▲ Tuổi Đại Kỵ (Nên Hóa Giải)</h4>
+                ${renderAgeChips(lt.compat.avoid)}
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. Diễn Tiến Cuộc Đời Qua 6 Chặng Tuổi & Năm Khó Khăn -->
+          <div class="td-section-card neu-raised">
+            <h3><span>★</span> 5. Diễn Tiến Cuộc Đời Theo Từng Giai Đoạn Tuổi</h3>
+            <div class="td-stages-grid">
+              ${lt.stages.map(st => `
+                <div class="td-stage-card ${st.isCurrent ? 'is-current neu-raised-sm' : 'neu-inset-sm'}">
+                  <div class="td-stage-head">
+                    <strong>${escapeHTML(st.label)}</strong>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                      ${st.isCurrent ? '<span class="td-stage-now">Hiện tại</span>' : ''}
+                      <span class="stars-row" style="transform:scale(0.85);transform-origin:right center;">${renderStars(st.stars)}</span>
+                    </div>
+                  </div>
+                  <div class="td-stage-sub">${escapeHTML(st.phase)} • Vượng nhất tuổi ${st.bestAge} (${st.bestYear})</div>
+                  <p>${escapeHTML(st.narrative)}</p>
+                </div>`).join('')}
+            </div>
+
+            <div style="margin-top:16px;">
+              <div class="tuvi2027-sec-title" style="margin-bottom:4px;">Những mốc tuổi cần đặc biệt thận trọng trong đời</div>
+              <div class="td-diff-ages">
+                ${lt.difficultAges.map(d => `<span class="td-diff-pill">Tuổi ${d.age} (${d.year} ${escapeHTML(d.canChi)})</span>`).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- 6. Ngày Giờ Xuất Hành, Hướng & Phong Thủy Hộ Mệnh Trọn Đời -->
+          <div class="td-section-card neu-raised">
+            <h3><span>🧭</span> 6. Xuất Hành Đại Cát &amp; Phong Thủy Hộ Mệnh Trọn Đời</h3>
+            <div class="td-fengshui-grid">
+              <div class="td-fs-box neu-inset-sm">
+                <strong>Ngày giờ xuất hành hợp nhất</strong>
+                <p><strong style="color:var(--accent-strong);display:inline;">${escapeHTML(lt.departure.summary)}</strong> — ${escapeHTML(lt.departure.note)}</p>
+              </div>
+              <div class="td-fs-box neu-inset-sm">
+                <strong>4 Hướng Đại Cát (Cung ${escapeHTML(lt.cungPhi.quai.name)})</strong>
+                <p>${escapeHTML(lt.goodDirections.join(' • '))}</p>
+              </div>
+              <div class="td-fs-box neu-inset-sm">
+                <strong>Màu sắc tương sinh &amp; màu nên tránh</strong>
+                <p>Hợp: ${escapeHTML(lt.luckyStyle.colors)}. Tránh: ${escapeHTML(lt.luckyStyle.avoidColors)}.</p>
+              </div>
+              <div class="td-fs-box neu-inset-sm">
+                <strong>Đá quý / Vật phẩm hộ mệnh</strong>
+                <p>${escapeHTML(lt.luckyStyle.gems)}.</p>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:18px;">${galleryHTML}</div>
+        </div>`;
+
+      document.getElementById('td-picker-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const yr = parseInt(document.getElementById('td-year-input').value, 10);
+        const gd = document.getElementById('td-gender-select').value;
+        if (!isNaN(yr) && yr >= 1920 && yr <= 2035) {
+          state.previewZodiacYear = yr === profileLy ? null : yr;
+          state.lifetimeGender = gd === p.gender ? null : gd;
+          renderHoroscopeModule();
+        }
+      });
+      document.getElementById('td-gender-select').addEventListener('change', (e) => {
+        const gd = e.target.value;
+        state.lifetimeGender = gd === p.gender ? null : gd;
+        renderHoroscopeModule();
+      });
+    } else if (state.horoscopeScreen === 1) {
       // MÀN HÌNH 1: THẺ TỔNG QUAN NHANH THEO TUỔI
       wrap.innerHTML = `
         <div class="horoscope-screen">
-          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;">
-            <span class="horoscope-badge-top" style="margin-bottom:0;">✦ TỬ VI VẬN HẠN THEO TUỔI</span>
-            <div class="segmented-pill neu-inset-sm">
-              ${yearOptions.map(yr => `
-                <button type="button" class="${yr === state.horoscopeYear ? 'active' : ''}" data-hs-year="${yr}">
-                  ${yr} ${E.getYearCanChi(yr).name}
-                </button>`).join('')}
-            </div>
-          </div>
+          ${modeSwitchHTML}
 
           <div class="hs1-hero neu-raised">
             <div>
@@ -939,9 +1146,12 @@
             </div>
           </div>
 
-          <div class="hs1-cta-wrap" style="margin-bottom:22px;">
+          <div class="hs1-cta-wrap" style="margin-bottom:22px;gap:10px;flex-wrap:wrap;">
             <button type="button" id="open-hs-screen2" class="neu-btn neu-btn-primary hs1-cta-btn">
-              Khám phá vận hạn của bạn &rsaquo;
+              Khám phá vận hạn năm ${h.viewYear} &rsaquo;
+            </button>
+            <button type="button" id="open-hs-lifetime" class="neu-btn hs1-cta-btn">
+              ✦ Xem Tử Vi Trọn Đời
             </button>
           </div>
 
@@ -950,6 +1160,10 @@
 
       document.getElementById('open-hs-screen2').addEventListener('click', () => {
         state.horoscopeScreen = 2;
+        renderHoroscopeModule();
+      });
+      document.getElementById('open-hs-lifetime').addEventListener('click', () => {
+        state.horoscopeMode = 'lifetime';
         renderHoroscopeModule();
       });
     } else {
@@ -1024,6 +1238,7 @@
 
       wrap.innerHTML = `
         <div class="horoscope-screen">
+          ${modeSwitchHTML}
           <div class="hs2-header">
             <button type="button" id="back-hs-screen1" class="neu-btn">&lsaquo; Tổng quan nhanh</button>
             <div class="segmented-pill neu-inset-sm hs2-year-switcher">
@@ -1182,7 +1397,15 @@
       });
     }
 
-    // Bind year pill buttons & 12-zodiac gallery buttons on both screens
+    // Bind mode switch (Vận Hạn Theo Năm / Tử Vi Trọn Đời)
+    wrap.querySelectorAll('[data-hs-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.horoscopeMode = btn.dataset.hsMode;
+        renderHoroscopeModule();
+      });
+    });
+
+    // Bind year pill buttons & 12-zodiac gallery buttons on all modes
     wrap.querySelectorAll('[data-hs-year]').forEach(btn => {
       btn.addEventListener('click', () => {
         state.horoscopeYear = parseInt(btn.dataset.hsYear, 10);
@@ -1202,6 +1425,7 @@
     if (resetBtn) {
       resetBtn.addEventListener('click', () => {
         state.previewZodiacYear = null;
+        state.lifetimeGender = null;
         renderHoroscopeModule();
       });
     }

@@ -1429,6 +1429,7 @@ const FengShuiEngine = (() => {
     CAN, CHI, ZODIAC_SLUGS, ZODIAC_ANIMALS, WEEKDAYS_VN, LUNAR_MONTH_NAMES, DIRECTIONS_8,
     jdFromDate, jdToDate, convertSolar2Lunar, convertLunar2Solar, getLeapMonthOfYear,
     getYearCanChi, getMonthCanChi, getDayCanChi, getNapAm, getTietKhi, getGioHoangDao,
+    getChiRelation, getCanRelation, compareElements,
     evaluateDayForProfile, getDailyPersonalInsights, detectSeason, getHolidaysForDate, getUpcomingHolidays,
     getCuuDieu, getHanNien, getTamTai, getKimLau, getHoangOc, getThaiTue, getDaiVan, getHoroscope,
     getCungPhi, getDirectionFromDegree, getArchitecturalAdvice

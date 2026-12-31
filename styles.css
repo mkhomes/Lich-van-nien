@@ -3274,5 +3274,367 @@ body {
   }
 }
 
+/* =====================================================================
+   TỬ VI TRỌN ĐỜI (60 HOA GIÁP × NAM/NỮ)
+   ===================================================================== */
+.hs-mode-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.hs-mode-switch {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 999px;
+  gap: 4px;
+}
+
+.hs-mode-switch button {
+  border: none;
+  background: transparent;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.hs-mode-switch button.active {
+  background: var(--surface);
+  color: var(--accent-strong);
+  box-shadow:
+    3px 3px 8px var(--neu-dark),
+    -3px -3px 8px var(--neu-light);
+}
+
+.td-picker-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 20px;
+  margin-bottom: 18px;
+}
+
+.td-picker-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.td-picker-bar .neu-input,
+.td-picker-bar .neu-select {
+  height: 36px;
+  padding: 0 12px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.td-hero-card {
+  padding: 24px 26px;
+  border-radius: 28px;
+  margin-bottom: 20px;
+}
+
+.td-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.td-hero-info {
+  flex: 1;
+  min-width: 220px;
+}
+
+.td-meta-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.td-meta-pill {
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 11.8px;
+  font-weight: 700;
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.55);
+  box-shadow: inset 1px 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.td-meta-pill.accent {
+  color: var(--accent-strong);
+  background: rgba(212, 149, 42, 0.14);
+}
+
+.td-poem-box {
+  margin-top: 16px;
+  padding: 15px 18px;
+  border-radius: 20px;
+  text-align: center;
+  border-left: 3.5px solid var(--gold);
+  border-right: 3.5px solid var(--gold);
+}
+
+.td-poem-line {
+  font-family: ui-serif, 'New York', 'Noto Serif', Cambria, 'Times New Roman', serif;
+  font-size: 15px;
+  font-weight: 600;
+  font-style: italic;
+  color: var(--accent-strong);
+  line-height: 1.65;
+}
+
+.td-section-card {
+  padding: 22px 24px;
+  border-radius: 26px;
+  margin-bottom: 18px;
+}
+
+.td-section-card h3 {
+  font-size: 16.5px;
+  font-weight: 800;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.td-lead-text {
+  font-size: 13.6px;
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+.td-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.td-love-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.td-love-item {
+  padding: 12px 14px;
+  border-radius: 16px;
+}
+
+.td-love-item strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 800;
+  margin-bottom: 3px;
+}
+
+.td-love-item p {
+  font-size: 12.4px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.td-career-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.td-career-pill {
+  padding: 6px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent-strong);
+}
+
+.td-compat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.td-compat-col {
+  padding: 14px;
+  border-radius: 18px;
+}
+
+.td-compat-col h4 {
+  font-size: 13px;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+
+.td-compat-col h4.good { color: #059669; }
+.td-compat-col h4.gold { color: var(--accent-strong); }
+.td-compat-col h4.bad  { color: var(--bad); }
+
+.td-age-chip {
+  padding: 8px 10px;
+  border-radius: 12px;
+  margin-bottom: 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.td-age-chip:last-child { margin-bottom: 0; }
+
+.td-age-chip strong {
+  font-size: 12.8px;
+  font-weight: 800;
+}
+
+.td-age-chip span {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.td-stages-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.td-stage-card {
+  padding: 14px 16px;
+  border-radius: 18px;
+  position: relative;
+}
+
+.td-stage-card.is-current {
+  box-shadow:
+    inset 0 0 0 1.8px var(--gold),
+    5px 5px 12px var(--neu-dark),
+    -5px -5px 12px var(--neu-light);
+}
+
+.td-stage-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+  flex-wrap: wrap;
+}
+
+.td-stage-head strong {
+  font-size: 13.8px;
+  font-weight: 800;
+}
+
+.td-stage-now {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #fff;
+  background: var(--gold);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.td-stage-sub {
+  font-size: 11.8px;
+  color: var(--accent-strong);
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.td-stage-card p {
+  font-size: 12.4px;
+  color: var(--text-secondary);
+  line-height: 1.55;
+  margin: 0;
+}
+
+.td-diff-ages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.td-diff-pill {
+  padding: 6px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--bad);
+  background: rgba(224, 90, 90, 0.1);
+}
+
+.td-fengshui-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.td-fs-box {
+  padding: 13px 15px;
+  border-radius: 16px;
+}
+
+.td-fs-box strong {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 800;
+  margin-bottom: 4px;
+  color: var(--text-primary);
+}
+
+.td-fs-box p {
+  font-size: 12.3px;
+  color: var(--text-secondary);
+  line-height: 1.55;
+  margin: 0;
+}
+
+@media (max-width: 720px) {
+  .hs-mode-switch {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .hs-mode-switch button {
+    padding: 8px 10px;
+    font-size: 12.5px;
+    text-align: center;
+  }
+  .td-hero-card,
+  .td-section-card {
+    padding: 17px 14px;
+  }
+  .td-grid-2,
+  .td-compat-grid,
+  .td-stages-grid,
+  .td-fengshui-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .td-poem-line {
+    font-size: 13.8px;
+  }
+}
+
+
 
 

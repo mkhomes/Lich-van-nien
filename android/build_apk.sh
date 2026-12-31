@@ -15,7 +15,7 @@ ASSETS_DIR="$ANDROID_DIR/assets"
 KEYSTORE="$ANDROID_DIR/mkxd-release-v2.keystore"
 KEY_ALIAS="mkxd_lvn"
 KEY_PASS="mkxd2027lvn"
-APK_NAME="LichVanNien-MKXD-v1.3.0.apk"
+APK_NAME="LichVanNien-MKXD-v1.4.0.apk"
 
 rm -rf "$BUILD_DIR"
 mkdir -p "$BUILD_DIR/res_flat" "$BUILD_DIR/gen" "$BUILD_DIR/classes" "$BUILD_DIR/dex" "$ASSETS_DIR" "$DIST_DIR"
@@ -33,7 +33,7 @@ assert ':root' not in css_bundled, 'Residual :root found'
 
 zodiac_uris = json.load(open(f'{art_dir}/scratch/zodiac_uris.json', 'r', encoding='utf-8'))
 js_parts = [f'window.ZODIAC_DATA_URIS = {json.dumps(zodiac_uris, ensure_ascii=False)};']
-for jf in ['engine.js', 'visuals.js', 'folklore.js', 'vankhan.js', 'tuvi2027_data.js', 'app.js']:
+for jf in ['engine.js', 'visuals.js', 'folklore.js', 'vankhan.js', 'tuvi2027_data.js', 'tuvi_trondoi.js', 'app.js']:
     js_parts.append(f'// === {jf} ===\n' + open(f'{src_dir}/{jf}', 'r', encoding='utf-8').read())
 combined_js = '\n\n'.join(js_parts)
 
@@ -45,6 +45,7 @@ script_pat = re.compile(
     r'<script src="\./folklore\.js"></script>\s*'
     r'<script src="\./vankhan\.js"></script>\s*'
     r'<script src="\./tuvi2027_data\.js"></script>\s*'
+    r'<script src="\./tuvi_trondoi\.js"></script>\s*'
     r'<script src="\./app\.js"></script>', re.S
 )
 assert script_pat.search(html), 'Script tags did not match'
