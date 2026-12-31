@@ -1,0 +1,23 @@
+# Python virtual environment & caches
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Android build outputs & signing secrets (NEVER commit keystores!)
+android/build/
+android/dist/
+android/*.keystore
+android/*.jks
+*.keystore
+*.jks
+
+# Large generated standalone single-file HTML (reproducible via android/build_apk.sh)
+lich-van-nien-standalone.html
+android/assets/index.html
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+*.swp
+*.tmp

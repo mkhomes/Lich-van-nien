@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="vi" data-season="winter" data-region="north">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lịch Vạn Niên, Tử Vi 12 Con Giáp &amp; Phong Thủy Bát Trạch</title>
+  <meta name="description" content="Ứng dụng Lịch Vạn Niên Việt Nam (UTC+7), Tử Vi Vận Hạn 12 Con Giáp và Phong Thủy Bát Trạch chuẩn mực thiết kế Neumorphism hiện đại." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <main class="neu-shell" id="app-shell">
+    <!-- Auto-detected Seasonal Visual Backdrop & 60fps Particle Canvas -->
+    <div class="season-backdrop" aria-hidden="true">
+      <div class="season-corner-art" id="season-corner-art"></div>
+      <canvas id="seasonal-particles"></canvas>
+    </div>
+
+    <div class="shell-content">
+      <!-- Top Bar: MK-XDNHA Brand Logo (Top-Left) + Live Season + Active Age Profile -->
+      <header class="app-topbar">
+        <div class="brand-group">
+          <a href="https://mk-xd.com" target="_blank" rel="noopener noreferrer" class="brand-seal brand-seal-logo" title="Phát triển miễn phí bởi mk-xd.com" aria-label="Logo MK-XDNHA — mk-xd.com">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="42 40 156 144" fill="none" class="mk-logo-svg">
+              <rect x="64" y="80" width="17" height="46" rx="1.5" fill="#102A20"/>
+              <rect x="69" y="88" width="7" height="8" fill="#FFFFFF"/>
+              <rect x="69" y="102" width="7" height="8" fill="#FFFFFF"/>
+              <rect x="86" y="66" width="17" height="60" rx="1.5" fill="#1B4332"/>
+              <rect x="91" y="74" width="7" height="9" fill="#FFFFFF"/>
+              <rect x="91" y="89" width="7" height="9" fill="#FFFFFF"/>
+              <rect x="108" y="52" width="17" height="74" rx="1.5" fill="#2D6A4F"/>
+              <rect x="113" y="61" width="7" height="10" fill="#FFFFFF"/>
+              <rect x="113" y="78" width="7" height="10" fill="#FFFFFF"/>
+              <polygon points="129,89 157,52 176,52 147,89 176,126 157,126" fill="#40916C"/>
+              <rect x="58" y="132" width="124" height="4.5" rx="2.25" fill="#102A20"/>
+              <text x="120" y="170" text-anchor="middle" fill="#102A20" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif" font-size="21" font-weight="800" letter-spacing="1.6">MK-XDNHA</text>
+            </svg>
+          </a>
+          <div>
+            <h1 class="brand-title">Lịch Vạn Niên &amp; Lý Số Phương Đông</h1>
+            <div class="brand-sub">
+              <span class="season-dot"></span>
+              <span id="season-live-label">Tự động nhận biết mùa</span>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="active-profile-pill" id="top-profile-btn" title="Chuyển nhanh hồ sơ tuổi">
+          <span class="profile-avatar-mini" id="top-profile-avatar">Thân</span>
+          <span class="profile-meta-mini">
+            <strong id="top-profile-name">Gia chủ</strong>
+            <span id="top-profile-sub">Canh Thân (1980)</span>
+          </span>
+        </button>
+      </header>
+
+      <!-- Main 4-Module Segmented Navigation -->
+      <nav class="main-tabs neu-inset" aria-label="Phân hệ chính">
+        <button type="button" class="main-tab-btn active" data-tab="calendar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="4"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span class="tab-label-full">Lịch Vạn Niên</span>
+          <span class="tab-label-short">Lịch</span>
+        </button>
+        <button type="button" class="main-tab-btn" data-tab="horoscope">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <span class="tab-label-full">Tử Vi 12 Con Giáp</span>
+          <span class="tab-label-short">Tử Vi</span>
+        </button>
+        <button type="button" class="main-tab-btn" data-tab="battrach">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+          <span class="tab-label-full">Phong Thủy Bát Trạch</span>
+          <span class="tab-label-short">Bát Trạch</span>
+        </button>
+        <button type="button" class="main-tab-btn" data-tab="vankhan">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span class="tab-label-full">Văn Khấn</span>
+          <span class="tab-label-short">Văn Khấn</span>
+        </button>
+      </nav>
+
+      <!-- ================================================================
+           PHÂN HỆ 1: LỊCH VẠN NIÊN, ĐỔI LỊCH & CHẤM ĐIỂM NGÀY TỐT XẤU
+           ================================================================ -->
+      <section id="panel-calendar" class="tab-panel active">
+        <!-- Calendar Top Controls -->
+        <div class="cal-controls-bar">
+          <div class="cal-nav-cluster">
+            <button type="button" id="cal-prev-btn" class="neu-btn icon-btn" aria-label="Tháng hoặc tuần trước">&lsaquo;</button>
+            <span class="cal-month-title" id="cal-month-title">Tháng 12, 2026</span>
+            <button type="button" id="cal-next-btn" class="neu-btn icon-btn" aria-label="Tháng hoặc tuần sau">&rsaquo;</button>
+            <button type="button" id="cal-today-btn" class="neu-btn" style="padding:7px 14px;font-size:12px;">Hôm nay</button>
+          </div>
+
+          <div class="cal-right-controls">
+            <!-- Small Spring Region Switch (Auto-visible only in Spring / Tết season) -->
+            <div id="spring-region-wrap" class="segmented-pill neu-inset-sm" style="display:none;" title="Chọn sắc hoa mùa Xuân theo vùng miền">
+              <button type="button" data-region="north" class="active">Miền Bắc (Đào)</button>
+              <button type="button" data-region="south">Miền Trung &amp; Nam (Mai)</button>
+            </div>
+
+            <!-- Inset Pill Mode Switch: Week / Month -->
+            <div id="view-mode-switch" class="segmented-pill neu-inset-sm" role="tablist" aria-label="Chế độ xem lịch">
+              <button type="button" data-mode="week">Tuần</button>
+              <button type="button" data-mode="month" class="active">Tháng</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Redesigned Vietnamese Tear-Off Calendar Block (Lịch Tờ Bloc Nghệ Thuật) -->
+        <article class="lich-to-sheet neu-raised" id="lich-to-sheet" aria-label="Tờ Lịch Vạn Niên">
+          <!-- Gáy xé lịch (2 đinh đồng nổi + rãnh xé + nút lật từng ngày) -->
+          <div class="lich-to-binding">
+            <span class="lt-rivet" aria-hidden="true"></span>
+            <button type="button" id="lt-prev-day" class="neu-btn lt-flip-btn" title="Lật về ngày hôm trước">&lsaquo; <span class="lt-flip-label">Ngày trước</span></button>
+            <div class="lt-binding-center">
+              <span class="lt-binding-month" id="hero-month-year">Tháng 12 năm 2026</span>
+            </div>
+            <button type="button" id="lt-next-day" class="neu-btn lt-flip-btn" title="Xé tờ sang ngày kế tiếp"><span class="lt-flip-label">Ngày sau</span> &rsaquo;</button>
+            <span class="lt-rivet" aria-hidden="true"></span>
+          </div>
+
+          <!-- Thân tờ lịch 3 cột: Câu đối trái | Số ngày + Ca dao | Câu đối phải -->
+          <div class="lich-to-body">
+            <!-- Câu đối trái (Vế Xuất — chữ dọc trên Desktop) -->
+            <aside class="lt-couplet-col" aria-label="Câu đối vế xuất">
+              <span class="lt-couplet-ornament" aria-hidden="true">✦</span>
+              <span class="lt-couplet-text" id="lt-couplet-left">Xuân an khang đức tài như ý</span>
+              <span class="lt-couplet-ornament" aria-hidden="true">✦</span>
+            </aside>
+
+            <!-- Lõi trung tâm: Thứ, Số Dương lịch + Chỉ số ngày tốt %, 4 yếu tố hợp tuổi, Ca dao – Tục ngữ -->
+            <div class="lt-center-core">
+              <div class="lt-weekday-row">
+                <span class="hero-weekday" id="hero-weekday">Thứ Ba</span>
+                <span class="hero-quality-chip neutral" id="hero-quality-chip">Bình hòa</span>
+              </div>
+
+              <!-- Khối 2 cột hài hòa: Trái (Đĩa số ngày + Pha trăng + Giờ hiện tại) | Phải (Vòng chỉ số % + Âm lịch gọn) -->
+              <div class="lt-hero-split" id="lt-day-stage">
+                <div class="lt-hero-col-left">
+                  <div class="lt-day-medallion">
+                    <div class="hero-day-number" id="hero-day-number">29</div>
+                    <span class="lt-moon-badge" id="lt-moon-badge" title="Pha mặt trăng Âm lịch"></span>
+                  </div>
+                  <div class="lt-live-hour" id="lt-live-hour">Giờ <strong>Canh Tuất</strong> • 20:16</div>
+                </div>
+
+                <div class="lt-hero-col-right">
+                  <div class="lt-score-gauge" id="lt-score-gauge"></div>
+                  <div class="lt-lunar-quick" id="lt-lunar-quick"></div>
+                </div>
+              </div>
+
+              <div class="hero-holidays-wrap" id="hero-holidays-wrap"></div>
+
+              <!-- Dải 4 yếu tố Phong thủy hợp tuổi trong ngày -->
+              <div class="lt-lucky-strip neu-inset-sm" id="lt-lucky-strip" aria-label="4 yếu tố phong thủy hợp tuổi hôm nay"></div>
+
+              <!-- Khung Ca dao – Tục ngữ – Danh ngôn -->
+              <div class="lt-quote-card neu-inset-sm" id="lt-quote-box">
+                <div class="lt-quote-head">
+                  <span class="lt-quote-tag" id="lt-quote-type">Ca dao</span>
+                  <button type="button" id="lt-shuffle-folklore" class="lt-shuffle-btn" title="Xem câu Ca dao &amp; Câu đối khác">↻ Đổi câu</button>
+                </div>
+                <blockquote class="lt-quote-text" id="lt-quote-text"></blockquote>
+                <cite class="lt-quote-source" id="lt-quote-source"></cite>
+              </div>
+
+              <!-- Câu đối ngang (chỉ hiển thị gọn đẹp trên màn hình điện thoại <= 680px) -->
+              <div class="lt-couplet-mobile neu-inset-sm" id="lt-couplet-mobile" aria-label="Câu đối ngày"></div>
+            </div>
+
+            <!-- Câu đối phải (Vế Đối — chữ dọc trên Desktop) -->
+            <aside class="lt-couplet-col" aria-label="Câu đối vế đối">
+              <span class="lt-couplet-ornament" aria-hidden="true">✦</span>
+              <span class="lt-couplet-text" id="lt-couplet-right">Niên thịnh vượng phúc thọ vô biên</span>
+              <span class="lt-couplet-ornament" aria-hidden="true">✦</span>
+            </aside>
+          </div>
+
+          <!-- Chân tờ lịch hàng 1: Trái (Âm lịch & Can Chi) | Phải (Việc hợp tuổi hôm nay & Trực) -->
+          <div class="lich-to-footer">
+            <div class="lt-footer-lunar neu-inset-sm">
+              <div class="lt-lunar-top">
+                <div class="lt-lunar-pill-num" id="lt-lunar-day-box">21/11</div>
+                <div class="hero-lunar-line" id="hero-lunar-line"></div>
+              </div>
+              <div class="canchi-chips" id="hero-canchi-chips"></div>
+            </div>
+
+            <div class="lt-footer-activities neu-inset-sm">
+              <div class="lt-sec-head">
+                <span class="hoang-dao-label">Việc hợp tuổi hôm nay</span>
+              </div>
+              <div class="lt-activities-grid" id="lt-activities-grid"></div>
+              <div class="lt-avoid-line" id="lt-avoid-line"></div>
+              <div class="lt-truc-advice" id="lt-truc-advice"></div>
+            </div>
+          </div>
+
+          <!-- Chân tờ lịch hàng 2: Giờ Tốt Trong Ngày tính theo tuổi (6 thẻ kèm tượng 12 Con Giáp & xếp hạng sao) -->
+          <div class="lt-best-hours-wrap">
+            <div class="lt-best-hours-box neu-inset-sm">
+              <div class="lt-best-hours-head">
+                <div>
+                  <div class="lt-best-hours-title">Giờ tốt trong ngày</div>
+                  <div class="lt-best-hours-sub" id="lt-best-hours-sub">Tính toán dựa trên tuổi gia chủ</div>
+                </div>
+                <span class="lt-best-hours-pill">Top 6 giờ vượng</span>
+              </div>
+              <div class="lt-best-hours-grid" id="hero-hoang-dao-hours"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Inset Calendar Grid Tray -->
+        <div class="cal-grid-tray neu-inset">
+          <div class="cal-weekdays" aria-hidden="true">
+            <span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span>
+            <span class="is-weekend">T7</span><span class="is-weekend">CN</span>
+          </div>
+          <div class="cal-days-grid" id="cal-days-grid"></div>
+        </div>
+
+        <!-- Day Quality Insight & Micro Dot Legend -->
+        <div class="cal-day-insight neu-raised-sm">
+          <div id="cal-day-reasons"></div>
+          <div class="dot-legend">
+            <span><i class="quality-dot great"></i> Đại Cát</span>
+            <span><i class="quality-dot good"></i> Ngày Tốt</span>
+            <span><i class="quality-dot bad"></i> Xung Khắc</span>
+          </div>
+        </div>
+
+        <!-- BOTTOM UTILITY DOCK (Neatly placed below the main calendar face) -->
+        <aside class="utility-dock" id="utility-dock">
+          <div class="utility-tabs-row">
+            <span class="utility-heading">Tiện ích mở rộng</span>
+            <div id="utility-tab-switch" class="segmented-pill neu-inset-sm">
+              <button type="button" data-utab="holidays" class="active">Ngày Tết &amp; Lễ</button>
+              <button type="button" data-utab="profiles">Hồ sơ tuổi</button>
+              <button type="button" data-utab="converter">Đổi Âm &rarr; Dương</button>
+              <button type="button" data-utab="notes">Ghi chú ngày</button>
+            </div>
+          </div>
+          <div class="utility-panel neu-raised" id="utility-panel-body"></div>
+        </aside>
+      </section>
+
+      <!-- ================================================================
+           PHÂN HỆ 2: TỬ VI VẬN HẠN THEO TỪNG TUỔI & 12 CON GIÁP
+           ================================================================ -->
+      <section id="panel-horoscope" class="tab-panel">
+        <div id="horoscope-container"></div>
+      </section>
+
+      <!-- ================================================================
+           PHÂN HỆ 3: PHONG THỦY BÁT TRẠCH & LA BÀN XÂY DỰNG
+           ================================================================ -->
+      <section id="panel-battrach" class="tab-panel">
+        <div id="battrach-container"></div>
+      </section>
+
+      <!-- ================================================================
+           PHÂN HỆ 4: VĂN KHẤN CỔ TRUYỀN VIỆT NAM
+           ================================================================ -->
+      <section id="panel-vankhan" class="tab-panel">
+        <div id="vankhan-container"></div>
+      </section>
+
+      <!-- Footer Attribution: mk-xd.com -->
+      <footer class="app-footer">
+        <a href="https://mk-xd.com" target="_blank" rel="noopener noreferrer" class="mk-footer-link" title="Truy cập mk-xd.com">
+          <span class="mk-footer-text">
+            Phát triển miễn phí bởi <strong>mk-xd.com</strong>
+          </span>
+        </a>
+      </footer>
+    </div>
+  </main>
+
+  <script src="./engine.js"></script>
+  <script src="./visuals.js"></script>
+  <script src="./folklore.js"></script>
+  <script src="./vankhan.js"></script>
+  <script src="./tuvi2027_data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

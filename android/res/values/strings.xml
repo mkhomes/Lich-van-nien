@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lịch Vạn Niên</string>
+    <string name="widget_refresh_cd">Làm mới lịch</string>
+    <string name="widget_mini_label">Lịch Tờ Mini (2×2)</string>
+    <string name="widget_mini_desc">Tờ lịch nhỏ gọn có pha trăng, Âm lịch, Can Chi và điểm ngày tốt</string>
+    <string name="widget_bloc_label">Lịch Bloc Sứ Trắng (4×2)</string>
+    <string name="widget_bloc_desc">Lịch bloc Á Đông sáng thanh lịch có vòng %, Ca dao và Giờ Hoàng Đạo</string>
+    <string name="widget_dark_label">Lịch Kính Mờ Tối (4×2)</string>
+    <string name="widget_dark_desc">Phong cách kính mờ tối ánh vàng champagne, cực hợp giao diện Dark Mode</string>
+</resources>

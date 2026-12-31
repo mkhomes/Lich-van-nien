@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_dark_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:id="@+id/widget_dark_image"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="fitCenter"
+        android:src="@drawable/preview_widget_dark"
+        android:contentDescription="@string/widget_dark_label" />
+
+    <ImageView
+        android:id="@+id/wd_refresh_zone"
+        android:layout_width="44dp"
+        android:layout_height="34dp"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="4dp"
+        android:layout_marginEnd="14dp"
+        android:background="@android:color/transparent"
+        android:contentDescription="@string/widget_refresh_cd" />
+</FrameLayout>
