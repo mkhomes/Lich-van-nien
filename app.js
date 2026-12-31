@@ -222,8 +222,11 @@
     const weekdayName = E.WEEKDAYS_VN[jsDate.getDay()];
     const isFestive = jsDate.getDay() === 0 || holidays.some(h => h.type === 'tet' || h.type === 'national');
 
-    // Controls header
-    document.getElementById('cal-month-title').textContent = `Tháng ${state.viewMonth}, ${state.viewYear}`;
+    // Controls header (Month & Year quick dropdown pickers)
+    const calMonthSel = document.getElementById('cal-month-select');
+    const calYearSel = document.getElementById('cal-year-select');
+    if (calMonthSel) calMonthSel.value = String(state.viewMonth);
+    if (calYearSel) calYearSel.value = String(state.viewYear);
     document.querySelectorAll('#view-mode-switch button').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.mode === state.viewMode);
     });
@@ -863,6 +866,20 @@
     if (!yearOptions.includes(state.horoscopeYear)) yearOptions.push(state.horoscopeYear);
     yearOptions.sort((a, b) => a - b);
 
+    const renderYearOptions = (minY, maxY, selectedY, reverse = false) => {
+      let opts = '';
+      if (reverse) {
+        for (let y = maxY; y >= minY; y--) {
+          opts += `<option value="${y}" ${y === selectedY ? 'selected' : ''}>${y} — ${E.getYearCanChi(y).name}</option>`;
+        }
+      } else {
+        for (let y = minY; y <= maxY; y++) {
+          opts += `<option value="${y}" ${y === selectedY ? 'selected' : ''}>${y} — ${E.getYearCanChi(y).name}</option>`;
+        }
+      }
+      return opts;
+    };
+
     const modeSwitchHTML = `
       <div class="hs-mode-bar">
         <div class="hs-mode-switch neu-inset-sm" role="tablist" aria-label="Chế độ xem Tử Vi">
@@ -870,11 +887,16 @@
           <button type="button" data-hs-mode="lifetime" class="${state.horoscopeMode === 'lifetime' ? 'active' : ''}">✦ Tử Vi Trọn Đời</button>
         </div>
         ${state.horoscopeMode === 'yearly' && state.horoscopeScreen === 1 ? `
-          <div class="segmented-pill neu-inset-sm">
-            ${yearOptions.map(yr => `
-              <button type="button" class="${yr === state.horoscopeYear ? 'active' : ''}" data-hs-year="${yr}">
-                ${yr} ${E.getYearCanChi(yr).name}
-              </button>`).join('')}
+          <div class="hs-year-controls">
+            <div class="segmented-pill neu-inset-sm">
+              ${yearOptions.map(yr => `
+                <button type="button" class="${yr === state.horoscopeYear ? 'active' : ''}" data-hs-year="${yr}">
+                  ${yr} ${E.getYearCanChi(yr).name}
+                </button>`).join('')}
+            </div>
+            <select class="neu-select hs-year-select" data-hs-year-select aria-label="Chọn năm xem hạn">
+              ${renderYearOptions(1950, 2090, state.horoscopeYear)}
+            </select>
           </div>` : ''}
       </div>`;
 
@@ -924,20 +946,21 @@
           ${modeSwitchHTML}
 
           <!-- Thanh chọn nhanh Năm sinh & Giới tính tra Tử Vi Trọn Đời -->
-          <form id="td-picker-form" class="td-picker-bar neu-inset-sm">
+          <div id="td-picker-form" class="td-picker-bar neu-inset-sm">
             <label class="td-picker-group">
-              <span>Năm sinh Âm lịch:</span>
-              <input id="td-year-input" type="number" min="1920" max="2035" value="${ly}" class="neu-input" style="width:94px;" />
+              <span>Năm sinh:</span>
+              <select id="td-year-select" class="neu-select" style="min-width:154px;" aria-label="Chọn năm sinh Âm lịch">
+                ${renderYearOptions(1920, 2035, ly, true)}
+              </select>
             </label>
             <label class="td-picker-group">
               <span>Giới tính:</span>
-              <select id="td-gender-select" class="neu-select" style="width:110px;">
+              <select id="td-gender-select" class="neu-select" style="width:116px;" aria-label="Chọn giới tính">
                 <option value="male" ${activeGender === 'male' ? 'selected' : ''}>Nam mạng</option>
                 <option value="female" ${activeGender === 'female' ? 'selected' : ''}>Nữ mạng</option>
               </select>
             </label>
-            <button type="submit" class="neu-btn neu-btn-primary" style="height:36px;padding:0 16px;font-size:12.5px;">Xem lá số trọn đời</button>
-          </form>
+          </div>
 
           <!-- Hero Bản Mệnh Trọn Đời + 4 Câu Thơ -->
           <div class="td-hero-card neu-raised">
@@ -1088,13 +1111,10 @@
           <div style="margin-top:18px;">${galleryHTML}</div>
         </div>`;
 
-      document.getElementById('td-picker-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const yr = parseInt(document.getElementById('td-year-input').value, 10);
-        const gd = document.getElementById('td-gender-select').value;
+      document.getElementById('td-year-select').addEventListener('change', (e) => {
+        const yr = parseInt(e.target.value, 10);
         if (!isNaN(yr) && yr >= 1920 && yr <= 2035) {
           state.previewZodiacYear = yr === profileLy ? null : yr;
-          state.lifetimeGender = gd === p.gender ? null : gd;
           renderHoroscopeModule();
         }
       });
@@ -1241,13 +1261,18 @@
           ${modeSwitchHTML}
           <div class="hs2-header">
             <button type="button" id="back-hs-screen1" class="neu-btn">&lsaquo; Tổng quan nhanh</button>
-            <div class="segmented-pill neu-inset-sm hs2-year-switcher">
-              <button type="button" id="hs-year-prev" title="Năm trước">&minus;</button>
-              ${yearOptions.map(yr => `
-                <button type="button" class="${yr === state.horoscopeYear ? 'active' : ''}" data-hs-year="${yr}">
-                  Năm ${yr} ${E.getYearCanChi(yr).name}
-                </button>`).join('')}
-              <button type="button" id="hs-year-next" title="Năm sau">+</button>
+            <div class="hs-year-controls">
+              <div class="segmented-pill neu-inset-sm hs2-year-switcher">
+                <button type="button" id="hs-year-prev" title="Năm trước">&minus;</button>
+                ${yearOptions.map(yr => `
+                  <button type="button" class="${yr === state.horoscopeYear ? 'active' : ''}" data-hs-year="${yr}">
+                    Năm ${yr} ${E.getYearCanChi(yr).name}
+                  </button>`).join('')}
+                <button type="button" id="hs-year-next" title="Năm sau">+</button>
+              </div>
+              <select class="neu-select hs-year-select" data-hs-year-select aria-label="Chọn năm xem hạn">
+                ${renderYearOptions(1950, 2090, state.horoscopeYear)}
+              </select>
             </div>
           </div>
 
@@ -1405,11 +1430,21 @@
       });
     });
 
-    // Bind year pill buttons & 12-zodiac gallery buttons on all modes
+    // Bind year pill buttons, year dropdown & 12-zodiac gallery buttons on all modes
     wrap.querySelectorAll('[data-hs-year]').forEach(btn => {
       btn.addEventListener('click', () => {
         state.horoscopeYear = parseInt(btn.dataset.hsYear, 10);
         renderHoroscopeModule();
+      });
+    });
+
+    wrap.querySelectorAll('[data-hs-year-select]').forEach(sel => {
+      sel.addEventListener('change', () => {
+        const picked = parseInt(sel.value, 10);
+        if (!isNaN(picked) && picked >= 1950 && picked <= 2090) {
+          state.horoscopeYear = picked;
+          renderHoroscopeModule();
+        }
       });
     });
 
@@ -2016,6 +2051,48 @@
       });
     }
 
+    // Populate & wire Month / Year quick dropdown pickers (1901–2099 with Can Chi)
+    const calMonthSel = document.getElementById('cal-month-select');
+    const calYearSel = document.getElementById('cal-year-select');
+    if (calMonthSel) {
+      let mOpts = '';
+      for (let m = 1; m <= 12; m++) {
+        mOpts += `<option value="${m}">Tháng ${m}</option>`;
+      }
+      calMonthSel.innerHTML = mOpts;
+      calMonthSel.addEventListener('change', () => {
+        const pickedM = parseInt(calMonthSel.value, 10);
+        if (!isNaN(pickedM) && pickedM >= 1 && pickedM <= 12) {
+          state.viewMonth = pickedM;
+          const maxD = new Date(state.viewYear, state.viewMonth, 0).getDate();
+          state.selectedDate = { day: Math.min(state.selectedDate.day, maxD), month: state.viewMonth, year: state.viewYear };
+          state.folkloreOffset = 0;
+          applySeasonalTheme();
+          renderCalendarModule();
+          triggerSheetFlip();
+        }
+      });
+    }
+    if (calYearSel) {
+      let yOpts = '';
+      for (let y = 1901; y <= 2099; y++) {
+        yOpts += `<option value="${y}">Năm ${y}</option>`;
+      }
+      calYearSel.innerHTML = yOpts;
+      calYearSel.addEventListener('change', () => {
+        const pickedY = parseInt(calYearSel.value, 10);
+        if (!isNaN(pickedY) && pickedY >= 1901 && pickedY <= 2099) {
+          state.viewYear = pickedY;
+          const maxD = new Date(state.viewYear, state.viewMonth, 0).getDate();
+          state.selectedDate = { day: Math.min(state.selectedDate.day, maxD), month: state.viewMonth, year: state.viewYear };
+          state.folkloreOffset = 0;
+          applySeasonalTheme();
+          renderCalendarModule();
+          triggerSheetFlip();
+        }
+      });
+    }
+
     // Month / Week Navigation
     document.getElementById('cal-prev-btn').addEventListener('click', () => {
       if (state.viewMode === 'week') {
@@ -2119,6 +2196,12 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
         return true;
       }
+    }
+    if (state.activeTab === 'horoscope' && state.horoscopeMode === 'lifetime') {
+      state.horoscopeMode = 'yearly';
+      renderHoroscopeModule();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return true;
     }
     if (state.activeTab === 'horoscope' && state.horoscopeScreen === 2) {
       state.horoscopeScreen = 1;

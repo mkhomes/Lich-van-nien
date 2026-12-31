@@ -88,7 +88,10 @@
         <div class="cal-controls-bar">
           <div class="cal-nav-cluster">
             <button type="button" id="cal-prev-btn" class="neu-btn icon-btn" aria-label="Tháng hoặc tuần trước">&lsaquo;</button>
-            <span class="cal-month-title" id="cal-month-title">Tháng 12, 2026</span>
+            <div class="cal-ym-pickers">
+              <select id="cal-month-select" class="neu-select cal-ym-select" aria-label="Chọn tháng"></select>
+              <select id="cal-year-select" class="neu-select cal-ym-select cal-year-select" aria-label="Chọn năm"></select>
+            </div>
             <button type="button" id="cal-next-btn" class="neu-btn icon-btn" aria-label="Tháng hoặc tuần sau">&rsaquo;</button>
             <button type="button" id="cal-today-btn" class="neu-btn" style="padding:7px 14px;font-size:12px;">Hôm nay</button>
           </div>

@@ -3635,6 +3635,82 @@ body {
   }
 }
 
+/* =====================================================================
+   BỘ CHỌN THÁNG & NĂM NHANH (LỊCH VẠN NIÊN + TỬ VI)
+   ===================================================================== */
+.cal-ym-pickers {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cal-ym-select {
+  width: auto;
+  height: 36px;
+  padding: 0 28px 0 12px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text-primary);
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+.cal-year-select {
+  min-width: 102px;
+}
+
+#cal-today-btn {
+  white-space: nowrap;
+}
+
+.hs-year-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.hs-year-select {
+  width: auto;
+  min-width: 156px;
+  height: 36px;
+  padding: 0 28px 0 12px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--accent-strong);
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+@media (max-width: 600px) {
+  .cal-nav-cluster {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .cal-ym-select {
+    height: 34px;
+    padding: 0 24px 0 9px;
+    font-size: 12.2px;
+  }
+  .cal-year-select {
+    min-width: 92px;
+  }
+  #cal-today-btn {
+    padding: 6px 10px !important;
+    font-size: 11.5px !important;
+  }
+  .hs-year-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .hs-year-select {
+    height: 34px;
+    font-size: 12px;
+    min-width: 146px;
+  }
+}
+
+
 
 
 
