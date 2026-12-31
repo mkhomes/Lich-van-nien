@@ -8,4 +8,9 @@
     <string name="widget_bloc_desc">Lịch bloc Á Đông sáng thanh lịch có vòng %, Ca dao và Giờ Hoàng Đạo</string>
     <string name="widget_dark_label">Lịch Kính Mờ Tối (4×2)</string>
     <string name="widget_dark_desc">Phong cách kính mờ tối ánh vàng champagne, cực hợp giao diện Dark Mode</string>
+    <string name="widget_tear_label">Lịch Tờ Việt Tự Bóc (3×4)</string>
+    <string name="widget_tear_desc">Lịch bloc Việt Nam treo tường có góc bóc giấy 3D: chạm góc để xé ngày, tự bóc tờ mới lúc 00:00</string>
+    <string name="widget_tear_today_cd">Về hôm nay và làm mới</string>
+    <string name="widget_tear_prev_cd">Lật về ngày hôm trước</string>
+    <string name="widget_tear_next_cd">Bóc tờ sang ngày hôm sau</string>
 </resources>

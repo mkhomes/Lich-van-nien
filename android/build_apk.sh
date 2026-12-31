@@ -15,7 +15,7 @@ ASSETS_DIR="$ANDROID_DIR/assets"
 KEYSTORE="$ANDROID_DIR/mkxd-release-v2.keystore"
 KEY_ALIAS="mkxd_lvn"
 KEY_PASS="mkxd2027lvn"
-APK_NAME="LichVanNien-MKXD-v1.4.1.apk"
+APK_NAME="LichVanNien-MKXD-v1.5.0.apk"
 
 rm -rf "$BUILD_DIR"
 mkdir -p "$BUILD_DIR/res_flat" "$BUILD_DIR/gen" "$BUILD_DIR/classes" "$BUILD_DIR/dex" "$ASSETS_DIR" "$DIST_DIR"

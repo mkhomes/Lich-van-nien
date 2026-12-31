@@ -3710,6 +3710,153 @@ body {
   }
 }
 
+/* =====================================================================
+   LỊCH TỜ VIỆT TỰ BÓC: GÓC BÓC GIẤY 3D & HIỆU ỨNG XÉ TỜ (60FPS)
+   ===================================================================== */
+.lich-to-sheet {
+  position: relative;
+  padding-bottom: 42px;
+}
+
+.lt-sound-btn {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.lt-sound-btn.is-muted {
+  opacity: 0.55;
+}
+
+.lt-peel-corner {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 6px;
+  z-index: 6;
+  border-bottom-right-radius: 28px;
+  overflow: visible;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.lt-peel-hint {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #b91c1c;
+  letter-spacing: 0.02em;
+  padding-bottom: 12px;
+  opacity: 0.88;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+  white-space: nowrap;
+}
+
+.lt-peel-fold {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  border-bottom-right-radius: 28px;
+  background: linear-gradient(135deg, #d8a648 0%, #f5e2b8 55%, #e4c17a 100%);
+  box-shadow: inset 2px 2px 6px rgba(120, 72, 16, 0.25);
+  transition: width 0.22s cubic-bezier(0.22, 1, 0.36, 1), height 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: hidden;
+}
+
+.lt-peel-fold::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #ffffff 0%, #f4ede0 46%, #d9cbb3 50%, transparent 51%);
+  box-shadow: -3px -3px 10px rgba(70, 48, 22, 0.22);
+  border-bottom-right-radius: 10px;
+}
+
+.lt-peel-corner:hover .lt-peel-fold,
+.lt-peel-corner:active .lt-peel-fold {
+  width: 58px;
+  height: 58px;
+}
+
+.lt-peel-corner:hover .lt-peel-hint {
+  transform: translateX(-3px);
+  opacity: 1;
+}
+
+/* 3D Torn Paper Ghost Overlay */
+.lt-tear-ghost {
+  position: fixed;
+  z-index: 90;
+  pointer-events: none;
+  transform-origin: top left;
+  will-change: transform, opacity;
+  box-shadow: 0 24px 48px rgba(30, 20, 10, 0.22) !important;
+}
+
+.lt-tear-ghost.is-next {
+  animation: ltPaperTearNext 0.44s cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
+}
+
+.lt-tear-ghost.is-prev {
+  transform-origin: top right;
+  animation: ltPaperTearPrev 0.42s cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
+}
+
+@keyframes ltPaperTearNext {
+  0% {
+    transform: perspective(1200px) translate3d(0, 0, 0) rotateZ(0deg) rotateX(0deg);
+    opacity: 1;
+  }
+  35% {
+    transform: perspective(1200px) translate3d(-18px, 16px, 0) rotateZ(-4.5deg) rotateX(8deg);
+    opacity: 0.94;
+  }
+  100% {
+    transform: perspective(1200px) translate3d(-110px, 160px, 0) rotateZ(-16deg) rotateX(22deg);
+    opacity: 0;
+  }
+}
+
+@keyframes ltPaperTearPrev {
+  0% {
+    transform: perspective(1200px) translate3d(0, 0, 0) rotateZ(0deg) rotateX(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: perspective(1200px) translate3d(110px, 150px, 0) rotateZ(15deg) rotateX(18deg);
+    opacity: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .lich-to-sheet {
+    padding-bottom: 46px;
+  }
+  .lt-peel-fold {
+    width: 44px;
+    height: 44px;
+  }
+  .lt-peel-hint {
+    font-size: 11px;
+    padding-bottom: 10px;
+  }
+}
+
+
 
 
 

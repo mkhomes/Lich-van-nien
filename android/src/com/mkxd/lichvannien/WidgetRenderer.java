@@ -447,6 +447,343 @@ public final class WidgetRenderer {
     }
 
     // =========================================================================
+    // 4. WIDGET LỊCH TỜ VIỆT TỰ BÓC (3x4 / 4x4) — 400x500 ARGB_8888 (800 KB)
+    //    Traditional Vietnamese Hanging Tear-Off Bloc with 3D Page-Curl Corner
+    // =========================================================================
+    public static Bitmap renderLichVietTearBitmap(LunarCalc.DaySummary s, int dayOffset) {
+        final int W = 400;
+        final int H = 500;
+        Bitmap bmp = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(bmp);
+
+        // 1. Stacked Paper Block Layers at Bottom (3 physical sheets depth)
+        Paint stackPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        Paint stackStroke = new Paint(Paint.ANTI_ALIAS_FLAG);
+        stackStroke.setStyle(Paint.Style.STROKE);
+        stackStroke.setStrokeWidth(1.2f);
+        stackStroke.setColor(Color.parseColor("#CBBBA3"));
+
+        RectF sheet3 = new RectF(18, 92, W - 18, H - 6);
+        stackPaint.setColor(Color.parseColor("#E5DAC7"));
+        c.drawRoundRect(sheet3, 22, 22, stackPaint);
+        c.drawRoundRect(sheet3, 22, 22, stackStroke);
+
+        RectF sheet2 = new RectF(14, 88, W - 14, H - 12);
+        stackPaint.setColor(Color.parseColor("#F1E8D8"));
+        c.drawRoundRect(sheet2, 22, 22, stackPaint);
+        c.drawRoundRect(sheet2, 22, 22, stackStroke);
+
+        // 2. Top Paper Sheet (Ivory Porcelain Paper with Bottom-Right Cutout for 3D Page Curl)
+        final float pLeft = 10f;
+        final float pTop = 78f;
+        final float pRight = W - 10f;
+        final float pBot = H - 18f;
+        final float curlSize = 62f;
+
+        // Exposed golden-cream sheet underneath the curled corner
+        Path underCorner = new Path();
+        underCorner.moveTo(pRight - curlSize, pBot);
+        underCorner.lineTo(pRight, pBot - curlSize);
+        underCorner.lineTo(pRight, pBot - 16f);
+        underCorner.quadTo(pRight, pBot, pRight - 16f, pBot);
+        underCorner.close();
+        Paint underPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        underPaint.setShader(new LinearGradient(pRight - curlSize, pBot - curlSize, pRight, pBot,
+            Color.parseColor("#D8A648"), Color.parseColor("#F3DEB2"), Shader.TileMode.CLAMP));
+        c.drawPath(underCorner, underPaint);
+
+        // Main Ivory Paper Path (with diagonal page-curl fold at bottom-right)
+        Path paperPath = new Path();
+        paperPath.moveTo(pLeft, pTop);
+        paperPath.lineTo(pRight, pTop);
+        paperPath.lineTo(pRight, pBot - curlSize);
+        paperPath.lineTo(pRight - curlSize, pBot);
+        paperPath.lineTo(pLeft + 20f, pBot);
+        paperPath.quadTo(pLeft, pBot, pLeft, pBot - 20f);
+        paperPath.close();
+
+        int paperTop = "spring".equals(s.seasonId) ? Color.parseColor("#FFFBF4") : Color.parseColor("#FFFDF9");
+        int paperBot = "spring".equals(s.seasonId) ? Color.parseColor("#F8EDE0") : Color.parseColor("#F4EFE6");
+        Paint paperPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        paperPaint.setShader(new LinearGradient(0, pTop, 0, pBot, paperTop, paperBot, Shader.TileMode.CLAMP));
+        c.drawPath(paperPath, paperPaint);
+
+        Paint paperBorder = new Paint(Paint.ANTI_ALIAS_FLAG);
+        paperBorder.setStyle(Paint.Style.STROKE);
+        paperBorder.setStrokeWidth(1.8f);
+        paperBorder.setColor(Color.parseColor("#D9C8AE"));
+        c.drawPath(paperPath, paperBorder);
+
+        // Subtle traditional Đông Sơn / floral concentric watermark behind center number
+        c.save();
+        c.clipPath(paperPath);
+        Paint wmPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        wmPaint.setStyle(Paint.Style.STROKE);
+        wmPaint.setStrokeWidth(1.2f);
+        wmPaint.setColor(Color.argb(26, 185, 130, 42));
+        c.drawCircle(W / 2f, 206f, 82f, wmPaint);
+        c.drawCircle(W / 2f, 206f, 68f, wmPaint);
+        drawSeasonalCornerArt(c, s.seasonId, W, H, false, 0.55f);
+        c.restore();
+
+        // 3. Traditional Vietnamese Imperial Crimson Khánh Header (y = 8..84)
+        RectF khanh = new RectF(10, 8, W - 10, 84);
+        Paint khanhPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        int kTop = Color.parseColor("#C22525");
+        int kBot = Color.parseColor("#8B1414");
+        if ("summer".equals(s.seasonId) && !s.isFestive) {
+            kTop = Color.parseColor("#116B62");
+            kBot = Color.parseColor("#0B4640");
+        } else if ("winter".equals(s.seasonId) && !s.isFestive) {
+            kTop = Color.parseColor("#A61E22");
+            kBot = Color.parseColor("#751215");
+        }
+        khanhPaint.setShader(new LinearGradient(0, 8, 0, 84, kTop, kBot, Shader.TileMode.CLAMP));
+        Path khanhPath = new Path();
+        float[] kRadii = {24, 24, 24, 24, 0, 0, 0, 0};
+        khanhPath.addRoundRect(khanh, kRadii, Path.Direction.CW);
+        c.drawPath(khanhPath, khanhPaint);
+
+        // Gold inner frame trim on khánh
+        Paint goldTrim = new Paint(Paint.ANTI_ALIAS_FLAG);
+        goldTrim.setStyle(Paint.Style.STROKE);
+        goldTrim.setStrokeWidth(1.6f);
+        goldTrim.setColor(Color.parseColor("#E8C46A"));
+        RectF khanhInner = new RectF(16, 14, W - 16, 76);
+        Path khanhInnerPath = new Path();
+        khanhInnerPath.addRoundRect(khanhInner, new float[]{18, 18, 18, 18, 0, 0, 0, 0}, Path.Direction.CW);
+        c.drawPath(khanhInnerPath, goldTrim);
+
+        // Hanging Brass Ring Eyelet at Top Center + 2 Golden Rivets
+        Paint holePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        holePaint.setColor(Color.parseColor("#4D0A0A"));
+        c.drawCircle(W / 2f, 24f, 6.5f, holePaint);
+        Paint holeRing = new Paint(Paint.ANTI_ALIAS_FLAG);
+        holeRing.setStyle(Paint.Style.STROKE);
+        holeRing.setStrokeWidth(2.2f);
+        holeRing.setColor(Color.parseColor("#F5D782"));
+        c.drawCircle(W / 2f, 24f, 7.2f, holeRing);
+
+        drawGoldenRivet(c, 34f, 48f, 6.0f);
+        drawGoldenRivet(c, W - 34f, 48f, 6.0f);
+
+        // Month & Year Header Title in Bright Gold
+        Paint hdrText = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+        hdrText.setTextAlign(Paint.Align.CENTER);
+        hdrText.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
+        hdrText.setTextSize(21f);
+        hdrText.setLetterSpacing(0.06f);
+        hdrText.setColor(Color.parseColor("#FFF2C9"));
+        c.drawText("THÁNG " + s.solarMonth + " • NĂM " + s.solarYear, W / 2f, 59f, hdrText);
+
+        // If user peeled away from today (dayOffset != 0), show "↺ Hôm nay" badge on khánh
+        if (dayOffset != 0) {
+            Paint backPill = new Paint(Paint.ANTI_ALIAS_FLAG);
+            backPill.setColor(Color.argb(60, 255, 242, 201));
+            c.drawRoundRect(new RectF(W / 2f - 48f, 63f, W / 2f + 48f, 79f), 8, 8, backPill);
+            Paint backTxt = new Paint(Paint.ANTI_ALIAS_FLAG);
+            backTxt.setTextAlign(Paint.Align.CENTER);
+            backTxt.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
+            backTxt.setTextSize(10.5f);
+            backTxt.setColor(Color.parseColor("#FFE8A3"));
+            String offStr = (dayOffset > 0 ? "+" + dayOffset : String.valueOf(dayOffset)) + "d • ↺ Hôm nay";
+            c.drawText(offStr, W / 2f, 74.5f, backTxt);
+        }
+
+        // Perforated Tear-Off Serration Dots along y = 84
+        Paint perfPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        perfPaint.setColor(Color.parseColor("#CBB89D"));
+        for (float px = 22f; px <= W - 22f; px += 12f) {
+            c.drawCircle(px, 84f, 2.2f, perfPaint);
+        }
+
+        // 4. Weekday (Left) & Day Status / Score Pill (Right)
+        Paint wdPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+        wdPaint.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
+        wdPaint.setTextSize(19.5f);
+        wdPaint.setLetterSpacing(0.04f);
+        wdPaint.setColor(s.isFestive ? Color.parseColor("#C22525") : Color.parseColor("#1E3A5F"));
+        c.drawText(s.weekdayName.toUpperCase(VN), 28f, 118f, wdPaint);
+
+        // Status pill top-right
+        int stColor = Color.parseColor("#1E6B52");
+        int stBg = Color.argb(30, 16, 185, 129);
+        if ("great".equals(s.status)) {
+            stColor = Color.parseColor("#A3660A");
+            stBg = Color.argb(34, 212, 149, 42);
+        } else if ("bad".equals(s.status)) {
+            stColor = Color.parseColor("#B91C1C");
+            stBg = Color.argb(30, 220, 38, 38);
+        } else if ("neutral".equals(s.status)) {
+            stColor = Color.parseColor("#475569");
+            stBg = Color.argb(26, 100, 116, 139);
+        }
+        Paint stTxt = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+        stTxt.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
+        stTxt.setTextSize(13f);
+        stTxt.setColor(stColor);
+        String badgeStr = s.statusLabel + " " + s.scorePct + "%";
+        float bw = stTxt.measureText(badgeStr) + 20f;
+        RectF bRect = new RectF(W - 26f - bw, 98f, W - 26f, 124f);
+        Paint bBg = new Paint(Paint.ANTI_ALIAS_FLAG);
+        bBg.setColor(stBg);
+        c.drawRoundRect(bRect, 13, 13, bBg);
+        stTxt.setTextAlign(Paint.Align.CENTER);
+        c.drawText(badgeStr, bRect.centerX(), 115.5f, stTxt);
+
+        // 5. Monumental Vietnamese Bloc Serif Day Number
+        String dayStr = String.format(Locale.US, "%02d", s.solarDay);
+        Paint numShadow = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+        numShadow.setTextAlign(Paint.Align.CENTER);
+        numShadow.setTypeface(Typeface.create(Typeface.SERIF, Typeface.BOLD));
+        numShadow.setTextSize(142f);
+        numShadow.setColor(Color.argb(28, 80, 45, 25));
+        c.drawText(dayStr, W / 2f + 2f, 248f + 3f, numShadow);
+
+        Paint numPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+        numPaint.setTextAlign(Paint.Align.CENTER);
+        numPaint.setTypeface(Typeface.create(Typeface.SERIF, Typeface.BOLD));
+        numPaint.setTextSize(142f);
+        if (s.isFestive) {
+            numPaint.setShader(new LinearGradient(0, 128, 0, 258,
+                Color.parseColor("#DC2626"), Color.parseColor("#991B1B"), Shader.TileMode.CLAMP));
+        } else {
+            numPaint.setShader(new LinearGradient(0, 128, 0, 258,
+                Color.parseColor("#1B4332"), Color.parseColor("#0D261D"), Shader.TileMode.CLAMP));
+        }
+        c.drawText(dayStr, W / 2f, 248f, numPaint);
+
+        // Moon phase tucked beside top-right of numeral
+        drawMoonPhase(c, W - 56f, 152f, 12f, s.lunarDay, false);
+
+        // 6. Holiday Tag (if any) & Ca Dao / Tục Ngữ Center Quote
+        Paint rulePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        rulePaint.setColor(Color.argb(80, 185, 138, 56));
+        rulePaint.setStrokeWidth(1.2f);
+        c.drawLine(36f, 266f, W - 36f, 266f, rulePaint);
+
+        Paint qPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+        qPaint.setTextAlign(Paint.Align.CENTER);
+        if (s.holidayName != null && !s.holidayName.isEmpty()) {
+            Paint holPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+            holPaint.setTextAlign(Paint.Align.CENTER);
+            holPaint.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
+            holPaint.setTextSize(14.5f);
+            holPaint.setColor(Color.parseColor("#B91C1C"));
+            c.drawText("✦ " + ellipsize(s.holidayName, holPaint, W - 64f) + " ✦", W / 2f, 289f, holPaint);
+
+            qPaint.setTypeface(Typeface.create(Typeface.SERIF, Typeface.ITALIC));
+            qPaint.setTextSize(13.5f);
+            qPaint.setColor(Color.parseColor("#5C4A36"));
+            c.drawText(ellipsize("“" + s.quote + "”", qPaint, W - 56f), W / 2f, 314f, qPaint);
+        } else {
+            qPaint.setTypeface(Typeface.create(Typeface.SERIF, Typeface.ITALIC));
+            qPaint.setTextSize(14.5f);
+            qPaint.setColor(Color.parseColor("#4B3B2B"));
+            List<String> qLines = wrapText("“" + s.quote + "”", qPaint, W - 60f, 2);
+            float qY = (qLines.size() == 1) ? 302f : 291f;
+            for (int i = 0; i < qLines.size(); i++) {
+                c.drawText(qLines.get(i), W / 2f, qY + i * 21f, qPaint);
+            }
+        }
+        c.drawLine(36f, 330f, W - 36f, 330f, rulePaint);
+
+        // 7. Bottom 2-Column Classic Lịch Việt Footer (y = 342..434)
+        RectF leftBox = new RectF(24f, 342f, 194f, 434f);
+        RectF rightBox = new RectF(204f, 342f, W - 24f, 434f);
+        Paint boxFill = new Paint(Paint.ANTI_ALIAS_FLAG);
+        boxFill.setColor(Color.argb(150, 240, 232, 216));
+        c.drawRoundRect(leftBox, 14, 14, boxFill);
+        c.drawRoundRect(rightBox, 14, 14, boxFill);
+
+        // Left Box: Giant Lunar Date + Month + Day/Year Can Chi
+        Paint lunarBig = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+        lunarBig.setTypeface(Typeface.create(Typeface.SERIF, Typeface.BOLD));
+        lunarBig.setTextSize(30f);
+        lunarBig.setColor(Color.parseColor("#B45309"));
+        String lunarNum = s.lunarDay + "/" + s.lunarMonth + (s.lunarLeap == 1 ? "N" : "");
+        c.drawText(lunarNum, leftBox.left + 12f, leftBox.top + 35f, lunarBig);
+
+        Paint smallBold = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+        smallBold.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
+        smallBold.setTextSize(12.5f);
+        smallBold.setColor(Color.parseColor("#3B2F23"));
+        c.drawText(ellipsize(s.lunarMonthName, smallBold, 90f), leftBox.left + 84f, leftBox.top + 28f, smallBold);
+
+        Paint smallSub = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+        smallSub.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL));
+        smallSub.setTextSize(11.8f);
+        smallSub.setColor(Color.parseColor("#6B5B4A"));
+        c.drawText("Ngày " + s.dayCanChi, leftBox.left + 12f, leftBox.top + 59f, smallBold);
+        c.drawText(ellipsize("Th." + s.monthCanChi + " • " + s.yearCanChi, smallSub, leftBox.width() - 20f),
+            leftBox.left + 12f, leftBox.top + 78f, smallSub);
+
+        // Right Box: Trực + Hướng xuất hành + Giờ Hoàng Đạo
+        c.drawText("Trực " + s.trucName + " • " + s.departureDir, rightBox.left + 10f, rightBox.top + 25f, smallBold);
+        Paint hdTitle = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+        hdTitle.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
+        hdTitle.setTextSize(11.2f);
+        hdTitle.setColor(Color.parseColor("#9A5B06"));
+        c.drawText("Giờ Hoàng Đạo:", rightBox.left + 10f, rightBox.top + 45f, hdTitle);
+
+        List<String> hdLines = wrapText(s.hoangDaoHoursCompact, smallSub, rightBox.width() - 18f, 2);
+        for (int i = 0; i < hdLines.size(); i++) {
+            c.drawText(hdLines.get(i), rightBox.left + 10f, rightBox.top + 62f + i * 16f, smallSub);
+        }
+
+        // 8. Bottom Controls Strip & 3D Curled Paper Corner (Page Curl)
+        Paint navHint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+        navHint.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
+        navHint.setTextSize(12.5f);
+        navHint.setColor(Color.parseColor("#7C6853"));
+        c.drawText("‹ Ngày trước", 26f, pBot - 16f, navHint);
+
+        Paint brandMini = new Paint(Paint.ANTI_ALIAS_FLAG);
+        brandMini.setTextAlign(Paint.Align.CENTER);
+        brandMini.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
+        brandMini.setTextSize(10.5f);
+        brandMini.setColor(Color.argb(120, 110, 92, 72));
+        c.drawText("mk-xd.com", W / 2f - 10f, pBot - 16f, brandMini);
+
+        // Label next to curled corner
+        Paint peelLbl = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+        peelLbl.setTextAlign(Paint.Align.RIGHT);
+        peelLbl.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
+        peelLbl.setTextSize(12f);
+        peelLbl.setColor(Color.parseColor("#B91C1C"));
+        c.drawText("Bóc tờ ›", pRight - curlSize - 6f, pBot - 16f, peelLbl);
+
+        // 3D Page-Curl Shadow + Folded Ivory Back-Face Flap
+        Path curlShadow = new Path();
+        curlShadow.moveTo(pRight - curlSize - 5f, pBot);
+        curlShadow.lineTo(pRight - curlSize + 10f, pBot - curlSize + 10f);
+        curlShadow.lineTo(pRight, pBot - curlSize - 5f);
+        curlShadow.close();
+        Paint csPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        csPaint.setColor(Color.argb(45, 70, 48, 22));
+        c.drawPath(curlShadow, csPaint);
+
+        Path curlFlap = new Path();
+        curlFlap.moveTo(pRight - curlSize, pBot);
+        curlFlap.quadTo(pRight - curlSize + 6f, pBot - curlSize + 6f, pRight - curlSize + 14f, pBot - curlSize + 14f);
+        curlFlap.lineTo(pRight, pBot - curlSize);
+        curlFlap.close();
+
+        Paint flapPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        flapPaint.setShader(new LinearGradient(pRight - curlSize, pBot - curlSize, pRight - 14f, pBot - 14f,
+            Color.parseColor("#FFFFFF"), Color.parseColor("#DFD2BC"), Shader.TileMode.CLAMP));
+        c.drawPath(curlFlap, flapPaint);
+
+        Paint flapStroke = new Paint(Paint.ANTI_ALIAS_FLAG);
+        flapStroke.setStyle(Paint.Style.STROKE);
+        flapStroke.setStrokeWidth(1.4f);
+        flapStroke.setColor(Color.parseColor("#C7B497"));
+        c.drawPath(curlFlap, flapStroke);
+
+        return bmp;
+    }
+
+    // =========================================================================
     // DRAWING HELPERS (RIVETS, MOON PHASE, ARC GAUGE, STATUS PILL, SEASONAL ART)
     // =========================================================================
     private static void drawGoldenRivet(Canvas c, float cx, float cy, float r) {

@@ -265,6 +265,7 @@ public class MainActivity extends Activity {
                 LichMiniWidgetProvider.refreshAll(ctx);
                 LichBlocWidgetProvider.refreshAll(ctx);
                 LichDarkWidgetProvider.refreshAll(ctx);
+                LichVietTearWidgetProvider.refreshAll(ctx);
             } catch (Throwable ignored) {
             }
         }

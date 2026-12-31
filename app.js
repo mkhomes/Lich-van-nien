@@ -183,6 +183,65 @@
   // ==========================================================================
   // MODULE 1: LỊCH VẠN NIÊN (LỊCH TỜ BLOC) RENDERER
   // ==========================================================================
+  const STORAGE_TEAR_SOUND = 'lvn_tear_sound_v1';
+  let tearSoundEnabled = loadJSON(STORAGE_TEAR_SOUND, true);
+  let tearAudioCtx = null;
+
+  function playPaperTearSound() {
+    if (!tearSoundEnabled) return;
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!tearAudioCtx) tearAudioCtx = new AudioCtx();
+      if (tearAudioCtx.state === 'suspended') tearAudioCtx.resume();
+      const dur = 0.16;
+      const sampleRate = tearAudioCtx.sampleRate;
+      const buf = tearAudioCtx.createBuffer(1, Math.floor(sampleRate * dur), sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < data.length; i++) {
+        const t = i / data.length;
+        const env = Math.sin(t * Math.PI) * (1 - 0.35 * t);
+        data[i] = (Math.random() * 2 - 1) * env * 0.22;
+      }
+      const src = tearAudioCtx.createBufferSource();
+      src.buffer = buf;
+      const filter = tearAudioCtx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(1600, tearAudioCtx.currentTime);
+      filter.frequency.exponentialRampToValueAtTime(3400, tearAudioCtx.currentTime + dur);
+      filter.Q.value = 1.4;
+      src.connect(filter);
+      filter.connect(tearAudioCtx.destination);
+      src.start();
+    } catch {
+      /* ignore audio autoplay blocks */
+    }
+  }
+
+  function spawnTearGhost(direction) {
+    const sheet = document.getElementById('lich-to-sheet');
+    if (!sheet) return;
+    try {
+      const rect = sheet.getBoundingClientRect();
+      if (rect.width < 100 || rect.height < 100) return;
+      const ghost = sheet.cloneNode(true);
+      ghost.removeAttribute('id');
+      ghost.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+      ghost.classList.add('lt-tear-ghost', direction === 'prev' ? 'is-prev' : 'is-next');
+      ghost.style.left = `${rect.left}px`;
+      ghost.style.top = `${rect.top}px`;
+      ghost.style.width = `${rect.width}px`;
+      ghost.style.height = `${rect.height}px`;
+      ghost.style.margin = '0';
+      document.body.appendChild(ghost);
+      setTimeout(() => {
+        if (ghost.parentNode) ghost.parentNode.removeChild(ghost);
+      }, 470);
+    } catch {
+      /* fallback silently */
+    }
+  }
+
   function triggerSheetFlip() {
     const sheet = document.getElementById('lich-to-sheet');
     if (!sheet) return;
@@ -192,6 +251,8 @@
   }
 
   function stepDay(deltaDays) {
+    spawnTearGhost(deltaDays >= 0 ? 'next' : 'prev');
+    playPaperTearSound();
     const d = new Date(
       state.selectedDate.year,
       state.selectedDate.month - 1,
@@ -207,7 +268,6 @@
     state.folkloreOffset = 0;
     applySeasonalTheme();
     renderCalendarModule();
-    triggerSheetFlip();
   }
 
   function renderCalendarModule() {
@@ -2034,7 +2094,7 @@
       });
     });
 
-    // Lịch Tờ Bloc day-by-day flip & folklore shuffle
+    // Lịch Tờ Bloc day-by-day tear, 3D peel corner, sound toggle, swipe & midnight self-tear
     const prevDayBtn = document.getElementById('lt-prev-day');
     if (prevDayBtn) {
       prevDayBtn.addEventListener('click', () => stepDay(-1));
@@ -2043,6 +2103,62 @@
     if (nextDayBtn) {
       nextDayBtn.addEventListener('click', () => stepDay(1));
     }
+    const peelCornerBtn = document.getElementById('lt-peel-corner');
+    if (peelCornerBtn) {
+      peelCornerBtn.addEventListener('click', () => stepDay(1));
+    }
+    const soundBtn = document.getElementById('lt-sound-btn');
+    if (soundBtn) {
+      const syncSoundBtn = () => {
+        soundBtn.textContent = tearSoundEnabled ? '🔊' : '🔇';
+        soundBtn.classList.toggle('is-muted', !tearSoundEnabled);
+      };
+      syncSoundBtn();
+      soundBtn.addEventListener('click', () => {
+        tearSoundEnabled = !tearSoundEnabled;
+        saveJSON(STORAGE_TEAR_SOUND, tearSoundEnabled);
+        syncSoundBtn();
+        if (tearSoundEnabled) playPaperTearSound();
+      });
+    }
+    const sheetEl = document.getElementById('lich-to-sheet');
+    if (sheetEl) {
+      let touchStartX = 0;
+      let touchStartY = 0;
+      sheetEl.addEventListener('touchstart', (ev) => {
+        if (!ev.touches || ev.touches.length !== 1) return;
+        touchStartX = ev.touches[0].clientX;
+        touchStartY = ev.touches[0].clientY;
+      }, { passive: true });
+      sheetEl.addEventListener('touchend', (ev) => {
+        if (!ev.changedTouches || !ev.changedTouches.length) return;
+        const dx = ev.changedTouches[0].clientX - touchStartX;
+        const dy = ev.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) > 58 && Math.abs(dx) > Math.abs(dy) * 1.45) {
+          stepDay(dx < 0 ? 1 : -1);
+        }
+      }, { passive: true });
+    }
+    // Tự bóc tờ sang ngày mới khi đồng hồ hệ thống qua 00:00
+    let lastRealDayKey = dateKey(now.getDate(), now.getMonth() + 1, now.getFullYear());
+    setInterval(() => {
+      const cur = new Date();
+      const curKey = dateKey(cur.getDate(), cur.getMonth() + 1, cur.getFullYear());
+      if (curKey !== lastRealDayKey) {
+        const wasOnOldToday = dateKey(state.selectedDate.day, state.selectedDate.month, state.selectedDate.year) === lastRealDayKey;
+        lastRealDayKey = curKey;
+        if (wasOnOldToday) {
+          spawnTearGhost('next');
+          state.selectedDate = { day: cur.getDate(), month: cur.getMonth() + 1, year: cur.getFullYear() };
+          state.viewMonth = state.selectedDate.month;
+          state.viewYear = state.selectedDate.year;
+          state.folkloreOffset = 0;
+          applySeasonalTheme();
+          renderCalendarModule();
+        }
+      }
+    }, 60000);
+
     const shuffleBtn = document.getElementById('lt-shuffle-folklore');
     if (shuffleBtn) {
       shuffleBtn.addEventListener('click', () => {
