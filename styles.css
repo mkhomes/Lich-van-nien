@@ -4220,7 +4220,7 @@ body.lfs-open {
   position: relative;
   z-index: 3;
   flex-shrink: 0;
-  padding: 8px 14px;
+  padding: calc(8px + max(env(safe-area-inset-top, 0px), var(--android-cutout-top, 0px))) 14px 8px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -4263,7 +4263,7 @@ body.lfs-open {
 /* Auto-hide Floating HUD */
 .lfs-hud {
   position: absolute;
-  top: calc(44px + env(safe-area-inset-top, 0px));
+  top: calc(46px + max(env(safe-area-inset-top, 0px), var(--android-cutout-top, 0px)));
   left: 50%;
   transform: translateX(-50%);
   z-index: 20;
@@ -4371,28 +4371,33 @@ body.lfs-open {
 
 .lfs-top-meta {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 8px;
 }
 
 .lfs-greeting-wrap {
   flex: 1;
+  min-width: 0;
   text-align: center;
-  padding-left: 44px;
+  padding-left: 56px;
+  padding-right: 4px;
 }
 
 .lfs-greeting {
   font-family: Georgia, 'Times New Roman', serif;
   font-style: italic;
   font-weight: 700;
-  font-size: clamp(16px, 2.75dvh, 26px);
+  font-size: clamp(15px, 2.35dvh, 23px);
   color: #b51f29;
   letter-spacing: 0.01em;
-  line-height: 1.2;
+  line-height: 1.18;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   text-shadow:
-    0 1px 0 rgba(255, 250, 240, 0.92),
-    0 2px 8px rgba(255, 244, 224, 0.85);
+    0 1px 0 rgba(255, 250, 240, 0.96),
+    0 2px 10px rgba(255, 246, 232, 0.92);
 }
 
 .lfs-brand-seal {
@@ -4402,7 +4407,7 @@ body.lfs-open {
   align-items: center;
   padding: 4px 8px;
   border-radius: 10px;
-  background: rgba(255, 251, 242, 0.82);
+  background: rgba(255, 251, 242, 0.86);
   border: 1px solid rgba(206, 146, 56, 0.45);
   box-shadow: 0 3px 10px rgba(120, 74, 24, 0.12);
   line-height: 1.05;
@@ -4434,16 +4439,17 @@ body.lfs-open {
   position: relative;
   flex: 1 1 auto;
   display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding-top: clamp(4px, 1.4dvh, 18px);
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: clamp(8px, 1.5dvh, 16px);
+  padding-top: clamp(6px, 1.8dvh, 18px);
 }
 
-.lfs-left-ribbon {
-  position: absolute;
-  left: 2px;
-  top: clamp(32px, 8dvh, 84px);
-  max-width: 34%;
+.lfs-sub-ribbon {
+  position: relative;
+  z-index: 3;
+  max-width: 84%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -4455,8 +4461,8 @@ body.lfs-open {
   font-family: Georgia, 'Times New Roman', serif;
   font-style: italic;
   font-weight: 700;
-  font-size: clamp(14px, 2.3dvh, 22px);
-  line-height: 1.12;
+  font-size: clamp(14px, 2.2dvh, 21px);
+  line-height: 1.15;
   color: #c81e27;
   text-shadow:
     0 1px 0 rgba(255, 252, 246, 0.96),
@@ -4465,36 +4471,37 @@ body.lfs-open {
 
 .lfs-ribbon-tag {
   margin-top: 4px;
-  padding: 2px 8px;
+  padding: 2.5px 11px;
   border-radius: 999px;
-  background: rgba(206, 28, 37, 0.12);
-  border: 1px solid rgba(206, 28, 37, 0.34);
+  background: rgba(255, 247, 242, 0.88);
+  border: 1px solid rgba(206, 28, 37, 0.38);
   color: #a6141c;
-  font-size: clamp(8.5px, 1.15dvh, 11px);
+  font-size: clamp(9px, 1.2dvh, 11.5px);
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  backdrop-filter: blur(2px);
+  box-shadow: 0 2px 8px rgba(170, 26, 34, 0.1);
 }
 
 .lfs-ribbon-quote {
   font-family: Georgia, 'Times New Roman', serif;
   font-style: italic;
-  font-size: clamp(10px, 1.35dvh, 12.5px);
-  line-height: 1.35;
-  color: #6b4c33;
-  background: rgba(255, 251, 243, 0.72);
-  padding: 5px 8px;
-  border-radius: 10px;
-  border-left: 2.5px solid #d49638;
-  text-align: left;
-  box-shadow: 0 2px 8px rgba(120, 74, 24, 0.08);
+  font-size: clamp(11px, 1.48dvh, 13.5px);
+  line-height: 1.38;
+  color: #4f3b2a;
+  background: rgba(255, 252, 246, 0.82);
+  padding: 5px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 150, 56, 0.38);
+  text-align: center;
+  box-shadow: 0 3px 12px rgba(90, 62, 24, 0.08);
+  backdrop-filter: blur(4px);
 }
 
 .lfs-big-day {
   font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
   font-weight: 900;
-  font-size: clamp(118px, 24.5dvh, 215px);
+  font-size: clamp(114px, 22.5dvh, 200px);
   line-height: 0.86;
   letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
@@ -4814,10 +4821,10 @@ body.lfs-open {
 }
 
 .lfs-hd-box {
-  font-size: clamp(7.6px, 1.05dvh, 9.4px);
+  font-size: clamp(7.5px, 1.02dvh, 9.2px);
   line-height: 1.26;
   color: #4a3a2d;
-  padding-right: 26px;
+  padding-right: 40px;
 }
 
 .lfs-hd-label {
@@ -4837,8 +4844,8 @@ body.lfs-open {
   right: 0;
   bottom: 0;
   z-index: 12;
-  width: 58px;
-  height: 58px;
+  width: 50px;
+  height: 50px;
   border: 0;
   padding: 0;
   background: transparent;
@@ -4853,7 +4860,7 @@ body.lfs-open {
   width: 0;
   height: 0;
   border-style: solid;
-  border-width: 0 0 46px 46px;
+  border-width: 0 0 42px 42px;
   border-color: transparent transparent #e6d2b5 transparent;
   filter: drop-shadow(-3px -3px 5px rgba(80, 48, 18, 0.28));
   transition: border-width 0.22s ease;
@@ -4864,8 +4871,8 @@ body.lfs-open {
   position: absolute;
   right: 0;
   bottom: 0;
-  width: 46px;
-  height: 46px;
+  width: 42px;
+  height: 42px;
   background: linear-gradient(135deg, rgba(255, 250, 240, 0.96) 0%, rgba(235, 212, 178, 0.95) 48%, rgba(185, 42, 46, 0.9) 50%, rgba(145, 20, 25, 0.94) 100%);
   clip-path: polygon(100% 0, 0 100%, 100% 100%);
   pointer-events: none;
@@ -4873,15 +4880,15 @@ body.lfs-open {
 }
 
 .lfs-peel-corner:hover .lfs-peel-fold {
-  border-width: 0 0 54px 54px;
+  border-width: 0 0 48px 48px;
 }
 
 .lfs-peel-hint {
   position: absolute;
-  right: 4px;
-  bottom: 4px;
+  right: 3px;
+  bottom: 3px;
   z-index: 2;
-  font-size: 7.5px;
+  font-size: 7px;
   font-weight: 800;
   color: #fff6df;
   letter-spacing: 0.02em;
@@ -4945,11 +4952,11 @@ body.lfs-open {
     box-shadow: none;
   }
   .lfs-khanh-bar {
-    padding-top: calc(7px + env(safe-area-inset-top, 0px));
+    padding-top: calc(7px + max(env(safe-area-inset-top, 0px), var(--android-cutout-top, 0px)));
     padding-bottom: 7px;
   }
   .lfs-hud {
-    top: calc(44px + env(safe-area-inset-top, 0px));
+    top: calc(46px + max(env(safe-area-inset-top, 0px), var(--android-cutout-top, 0px)));
     gap: 3px;
     padding: 4px 6px;
   }
@@ -4974,21 +4981,24 @@ body.lfs-open {
     gap: 3px;
   }
   .lfs-greeting-wrap {
-    padding-left: 14px;
+    padding-left: 44px;
   }
-  .lfs-left-ribbon {
-    max-width: 37%;
+  .lfs-sub-ribbon {
+    max-width: 88%;
+  }
+  .lfs-hd-box {
+    padding-right: 36px;
   }
   .lfs-peel-corner {
-    width: 48px;
-    height: 48px;
+    width: 40px;
+    height: 40px;
   }
   .lfs-peel-fold {
-    border-width: 0 0 38px 38px;
+    border-width: 0 0 34px 34px;
   }
   .lfs-peel-corner::after {
-    width: 38px;
-    height: 38px;
+    width: 34px;
+    height: 34px;
   }
 }
 

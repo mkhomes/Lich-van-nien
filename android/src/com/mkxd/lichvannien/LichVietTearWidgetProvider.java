@@ -10,13 +10,15 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.os.Build;
+import android.os.Bundle;
 import android.widget.RemoteViews;
 
 import java.util.Calendar;
 import java.util.Locale;
 
 /**
- * Widget 4: Lịch Tờ Việt Tự Bóc (4:5 vertical Vietnamese hanging tear-off bloc calendar).
+ * Widget 4: Lịch Tờ Việt Full Trang (4×5 / 4×6 adaptive Vietnamese tear-off bloc calendar).
+ * - Adapts bitmap aspect ratio dynamically to Launcher resize (3×4, 4×5, 4×6 full page) while staying < 805 KB
  * - Tap bottom-right curled paper corner to tear forward (+1 day)
  * - Tap bottom-left corner to flip back (-1 day)
  * - Tap top crimson khánh header to reset to Today (offset = 0)
@@ -39,6 +41,12 @@ public class LichVietTearWidgetProvider extends AppWidgetProvider {
         for (int appWidgetId : appWidgetIds) {
             updateWidget(context, appWidgetManager, appWidgetId);
         }
+    }
+
+    @Override
+    public void onAppWidgetOptionsChanged(Context context, AppWidgetManager appWidgetManager, int appWidgetId, Bundle newOptions) {
+        super.onAppWidgetOptionsChanged(context, appWidgetManager, appWidgetId, newOptions);
+        updateWidget(context, appWidgetManager, appWidgetId);
     }
 
     @Override
@@ -113,6 +121,20 @@ public class LichVietTearWidgetProvider extends AppWidgetProvider {
         );
     }
 
+    static int[] computeAdaptiveBitmapSize(int widthDp, int heightDp) {
+        float aspect = (widthDp >= 80 && heightDp >= 100)
+            ? ((float) heightDp / (float) widthDp)
+            : 1.58f; // default Full-Page 4x5 portrait ratio
+        aspect = Math.max(1.18f, Math.min(2.05f, aspect));
+        // Keep ARGB_8888 strictly under 805 KB (200,000 pixels * 4 bytes = 800,000 bytes)
+        int w = (int) Math.round(Math.sqrt(200000.0 / aspect));
+        int h = (int) Math.round(w * aspect);
+        // Ensure even dimensions
+        w = Math.max(300, (w / 2) * 2);
+        h = Math.max(400, (h / 2) * 2);
+        return new int[]{w, h};
+    }
+
     static void updateWidget(Context context, AppWidgetManager mgr, int widgetId) {
         SharedPreferences prefs = context.getSharedPreferences(
             LichMiniWidgetProvider.PREFS_NAME, Context.MODE_PRIVATE
@@ -141,11 +163,23 @@ public class LichVietTearWidgetProvider extends AppWidgetProvider {
         int yy = cal.get(Calendar.YEAR);
         int dow = cal.get(Calendar.DAY_OF_WEEK) - 1;
 
+        int minW = 0;
+        int maxH = 0;
+        try {
+            Bundle opts = mgr.getAppWidgetOptions(widgetId);
+            if (opts != null) {
+                minW = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0);
+                maxH = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0);
+            }
+        } catch (Throwable ignored) {
+        }
+        int[] dims = computeAdaptiveBitmapSize(minW, maxH);
+
         LunarCalc.DaySummary s = LunarCalc.computeDay(dd, mm, yy, dow, birthYear);
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_lich_viet_tear);
 
         try {
-            Bitmap bmp = WidgetRenderer.renderLichVietTearBitmap(context, s, dayOffset);
+            Bitmap bmp = WidgetRenderer.renderLichVietTearBitmap(context, s, dayOffset, dims[0], dims[1]);
             views.setImageViewBitmap(R.id.wvt_image, bmp);
         } catch (Throwable ignored) {
         }

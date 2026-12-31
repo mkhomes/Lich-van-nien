@@ -386,39 +386,38 @@
     document.getElementById('lfs-motto-left').textContent = motto[0];
     document.getElementById('lfs-motto-right').textContent = motto[1];
 
-    // 3. Calligraphic Top Greeting & Left Ribbon
+    // 3. Calligraphic Top Greeting (concise 1-line) & Below-Numeral Ribbon
     const greetingEl = document.getElementById('lfs-greeting');
     const ribbonEl = document.getElementById('lfs-left-ribbon');
     let greetingText = 'Vạn Sự Cát Tường';
     if (isSolarNewYear || isLunarTet) {
       greetingText = 'Chúc Mừng Năm Mới';
     } else if (holidays.length > 0) {
-      greetingText = holidays[0].name;
+      greetingText = holidays[0].short || holidays[0].name;
     } else if (season.id === 'spring') {
-      greetingText = 'Xuân An Khang Thịnh Vượng';
+      greetingText = 'Xuân An Khang';
     } else if (season.id === 'summer') {
-      greetingText = 'Hạ Sang Tươi Sáng Bình An';
+      greetingText = 'Hạ Sang Bình An';
     } else if (season.id === 'autumn') {
-      greetingText = 'Thu Về Phú Quý Cát Tường';
+      greetingText = 'Thu Về Phú Quý';
     } else {
-      greetingText = 'Đông Ấm An Yên Vạn Phúc';
+      greetingText = 'Đông Ấm An Yên';
     }
     greetingEl.textContent = greetingText;
 
     if (isSolarNewYear) {
       ribbonEl.innerHTML = `
-        <span class="lfs-ribbon-script">Happy<br/>New<br/>Year</span>
+        <span class="lfs-ribbon-script">Happy New Year</span>
         <span class="lfs-ribbon-tag">TẾT DƯƠNG LỊCH</span>
       `;
     } else if (isLunarTet) {
       ribbonEl.innerHTML = `
-        <span class="lfs-ribbon-script">Chúc Tết<br/>${escapeHTML(meta.yearCC.name)}</span>
+        <span class="lfs-ribbon-script">Chúc Tết ${escapeHTML(meta.yearCC.name)}</span>
         <span class="lfs-ribbon-tag">MÙNG ${meta.lunar.day} TẾT</span>
       `;
     } else if (holidays.length > 0) {
       ribbonEl.innerHTML = `
-        <span class="lfs-ribbon-script">${escapeHTML(holidays[0].short || holidays[0].name)}</span>
-        <span class="lfs-ribbon-tag">${escapeHTML(holidays[0].name)}</span>
+        <span class="lfs-ribbon-tag">✦ ${escapeHTML(holidays[0].name)} ✦</span>
       `;
     } else if (FL) {
       const fl = FL.getDailyFolklore(day, month, year, meta.lunar, season.id, holidays, state.folkloreOffset);

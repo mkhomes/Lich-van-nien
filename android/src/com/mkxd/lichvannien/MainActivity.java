@@ -164,6 +164,14 @@ public class MainActivity extends Activity {
                     window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
                 }
 
+                // Draw seamlessly into camera punch-hole / notch area (zero black bar!)
+                if (Build.VERSION.SDK_INT >= 28) {
+                    Api28Helper.setDisplayCutoutMode(window, enabled);
+                }
+
+                window.setStatusBarColor(enabled ? Color.parseColor("#B5171F") : BG_COLOR);
+                window.setNavigationBarColor(enabled ? Color.parseColor("#FDF5E8") : BG_COLOR);
+
                 if (rootLayout != null) {
                     rootLayout.setFitsSystemWindows(!enabled);
                     if (enabled) {
@@ -171,6 +179,18 @@ public class MainActivity extends Activity {
                     } else {
                         rootLayout.requestApplyInsets();
                     }
+                }
+
+                // Sync top cutout height to CSS variable so Khánh red fills notch while text sits cleanly below camera
+                int topCutoutDp = 0;
+                if (enabled && Build.VERSION.SDK_INT >= 28) {
+                    topCutoutDp = Api28Helper.getTopCutoutDp(window, getResources().getDisplayMetrics().density);
+                }
+                if (webView != null) {
+                    webView.evaluateJavascript(
+                        "document.documentElement.style.setProperty('--android-cutout-top','" + topCutoutDp + "px');",
+                        null
+                    );
                 }
 
                 if (Build.VERSION.SDK_INT >= 30) {
@@ -248,6 +268,32 @@ public class MainActivity extends Activity {
             webView = null;
         }
         super.onDestroy();
+    }
+
+    private static final class Api28Helper {
+        static void setDisplayCutoutMode(Window window, boolean fullscreen) {
+            WindowManager.LayoutParams lp = window.getAttributes();
+            if (lp != null) {
+                lp.layoutInDisplayCutoutMode = fullscreen
+                    ? WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+                    : WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT;
+                window.setAttributes(lp);
+            }
+        }
+
+        static int getTopCutoutDp(Window window, float density) {
+            try {
+                View decor = window.getDecorView();
+                if (decor == null) return 0;
+                WindowInsets wi = decor.getRootWindowInsets();
+                if (wi == null || wi.getDisplayCutout() == null) return 0;
+                int topPx = wi.getDisplayCutout().getSafeInsetTop();
+                if (topPx <= 0 || density <= 0f) return 0;
+                return Math.min(48, Math.round(topPx / density));
+            } catch (Throwable ignored) {
+                return 0;
+            }
+        }
     }
 
     private static final class Api30Helper {
