@@ -103,14 +103,54 @@ public final class LunarCalc {
         "Đông Bắc", "Tây Bắc", "Tây Nam", "Nam", "Đông Nam"
     };
 
+    private static final String[] SOLAR_MONTH_VN_UPPER = {
+        "", "THÁNG MỘT", "THÁNG HAI", "THÁNG BA", "THÁNG TƯ", "THÁNG NĂM", "THÁNG SÁU",
+        "THÁNG BẢY", "THÁNG TÁM", "THÁNG CHÍN", "THÁNG MƯỜI", "THÁNG MƯỜI MỘT", "THÁNG MƯỜI HAI"
+    };
+    private static final String[] LUNAR_MONTH_VN_UPPER = {
+        "", "THÁNG GIÊNG", "THÁNG HAI", "THÁNG BA", "THÁNG TƯ", "THÁNG NĂM", "THÁNG SÁU",
+        "THÁNG BẢY", "THÁNG TÁM", "THÁNG CHÍN", "THÁNG MƯỜI", "THÁNG MƯỜI MỘT", "THÁNG CHẠP"
+    };
+    private static final String[] SOLAR_MONTH_EN = {
+        "", "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"
+    };
+    private static final String[] WEEKDAYS_EN_UPPER = {
+        "SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"
+    };
+    private static final String[] TU_28_NAMES = {
+        "Sao Giác", "Sao Cang", "Sao Đê", "Sao Phòng", "Sao Tâm", "Sao Vĩ", "Sao Cơ",
+        "Sao Đẩu", "Sao Ngưu", "Sao Nữ", "Sao Hư", "Sao Nguy", "Sao Thất", "Sao Bích",
+        "Sao Khuê", "Sao Lâu", "Sao Vị", "Sao Mão", "Sao Tất", "Sao Chủy", "Sao Sâm",
+        "Sao Tỉnh", "Sao Quỷ", "Sao Liễu", "Sao Tinh", "Sao Trương", "Sao Dực", "Sao Chẩn"
+    };
+    // 30 Nap Am elements (indexed by sexagenary / 2)
+    private static final String[] NAP_AM_ELEMENTS = {
+        "Kim", "Hỏa", "Mộc", "Thổ", "Kim", "Hỏa", "Thủy", "Thổ", "Kim", "Mộc",
+        "Thủy", "Thổ", "Hỏa", "Mộc", "Thủy", "Kim", "Hỏa", "Mộc", "Thổ", "Kim",
+        "Hỏa", "Thủy", "Thổ", "Kim", "Mộc", "Thủy", "Thổ", "Hỏa", "Mộc", "Thủy"
+    };
+
     public static final class DaySummary {
         public int solarDay, solarMonth, solarYear;
         public int lunarDay, lunarMonth, lunarYear, lunarLeap, jd;
         public int dayOfWeek; // 0=Sunday .. 6=Saturday
         public String weekdayName;
-        public String dayCanChi, monthCanChi, yearCanChi;
+        public String weekdayUpper;
+        public String englishWeekday;
+        public String solarMonthUpper;
+        public String englishMonth;
+        public String dayCanChi, monthCanChi, yearCanChi, firstHourCanChi;
         public String lunarMonthName;
+        public String lunarMonthUpper;
+        public boolean lunarMonthIsFull;
         public String trucName;
+        public String napAmElement;
+        public String tu28Name;
+        public int blocWeekNum;
+        public int dayOfYear;
+        public int[] weekStripDays; // 7 days Mon..Sun
+        public int todayWeekMonIdx; // 0=Mon..6=Sun
         public String hoangDaoHoursCompact;
         public String departureDir;
         public String seasonId; // spring | summer | autumn | winter
@@ -290,6 +330,32 @@ public final class LunarCalc {
         return null;
     }
 
+    public static int[] jdToDate(int jd) {
+        int a, b, c;
+        if (jd > 2299160) {
+            a = jd + 32044;
+            b = floorInt((4 * a + 3) / 146097.0);
+            c = a - floorInt((b * 146097) / 4.0);
+        } else {
+            b = 0;
+            c = jd + 32082;
+        }
+        int d = floorInt((4 * c + 3) / 1461.0);
+        int e = c - floorInt((1461 * d) / 4.0);
+        int m = floorInt((5 * e + 2) / 153.0);
+        int day = e - floorInt((153 * m + 2) / 5.0) + 1;
+        int month = m + 3 - 12 * floorInt(m / 10.0);
+        int year = b * 100 + d - 4800 + floorInt(m / 10.0);
+        return new int[]{day, month, year};
+    }
+
+    private static int getSexagenaryIndex(int canIdx, int chiIdx) {
+        for (int i = 0; i < 60; i++) {
+            if (i % 10 == canIdx && i % 12 == chiIdx) return i;
+        }
+        return 0;
+    }
+
     public static DaySummary computeDay(int dd, int mm, int yy, int dayOfWeek0Sun, int profileBirthYear) {
         int[] l = convertSolar2Lunar(dd, mm, yy);
         int ld = l[0], lm = l[1], ly = l[2], leap = l[3], jd = l[4];
@@ -305,7 +371,35 @@ public final class LunarCalc {
         s.jd = jd;
         s.dayOfWeek = dayOfWeek0Sun;
         s.weekdayName = WEEKDAYS_VN[dayOfWeek0Sun];
+        s.weekdayUpper = WEEKDAYS_VN[dayOfWeek0Sun].toUpperCase(java.util.Locale.ROOT);
+        s.englishWeekday = WEEKDAYS_EN_UPPER[dayOfWeek0Sun];
+        s.solarMonthUpper = (mm >= 1 && mm <= 12) ? SOLAR_MONTH_VN_UPPER[mm] : ("THÁNG " + mm);
+        s.englishMonth = (mm >= 1 && mm <= 12) ? SOLAR_MONTH_EN[mm] : "";
         s.lunarMonthName = (lm >= 1 && lm <= 12) ? LUNAR_MONTH_NAMES[lm] : ("Tháng " + lm);
+
+        // Lunar month length (Đ) 30 vs (T) 29
+        int monthStartJd = jd - (ld - 1);
+        int[] d30 = jdToDate(monthStartJd + 29);
+        int[] l30 = convertSolar2Lunar(d30[0], d30[1], d30[2]);
+        s.lunarMonthIsFull = (l30[0] == 30);
+        String lmUp = (lm >= 1 && lm <= 12) ? LUNAR_MONTH_VN_UPPER[lm] : ("THÁNG " + lm);
+        s.lunarMonthUpper = lmUp + (leap != 0 ? " NHUẬN" : "") + (s.lunarMonthIsFull ? " (Đ)" : " (T)");
+
+        // Bloc Week & Day of Year & 7-day strip (Mon..Sun)
+        int jan1Jd = jdFromDate(1, 1, yy);
+        s.dayOfYear = jd - jan1Jd + 1;
+        int jan1Dow0Sun = (jan1Jd + 1) % 7;
+        int jan1DowMon0 = (jan1Dow0Sun + 6) % 7;
+        int week1MonJd = jan1Jd - jan1DowMon0;
+        s.blocWeekNum = floorInt((jd - week1MonJd) / 7.0) + 1;
+
+        int dowMon0 = (dayOfWeek0Sun + 6) % 7;
+        s.todayWeekMonIdx = dowMon0;
+        s.weekStripDays = new int[7];
+        int curMonJd = jd - dowMon0;
+        for (int i = 0; i < 7; i++) {
+            s.weekStripDays[i] = jdToDate(curMonJd + i)[0];
+        }
 
         int dayCan = (jd + 9) % 10;
         int dayChi = (jd + 1) % 12;
@@ -313,10 +407,15 @@ public final class LunarCalc {
         int monthCan = ((ly * 12 + lm + 3) % 10 + 10) % 10;
         int yearCan = ((ly + 6) % 10 + 10) % 10;
         int yearChi = ((ly + 8) % 12 + 12) % 12;
+        int firstHourCan = (dayCan * 2) % 10;
 
         s.dayCanChi = CAN[dayCan] + " " + CHI[dayChi];
         s.monthCanChi = CAN[monthCan] + " " + CHI[monthChi];
         s.yearCanChi = CAN[yearCan] + " " + CHI[yearChi];
+        s.firstHourCanChi = CAN[firstHourCan] + " " + CHI[0];
+        s.napAmElement = NAP_AM_ELEMENTS[getSexagenaryIndex(dayCan, dayChi) / 2];
+        int tuIdx = ((jd - 2461413) % 28 + 28) % 28;
+        s.tu28Name = TU_28_NAMES[tuIdx];
         s.departureDir = HY_THAN_SHORT[dayCan];
 
         // 12 Truc

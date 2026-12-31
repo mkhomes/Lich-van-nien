@@ -259,8 +259,277 @@
     sheet.classList.add('is-flipping');
   }
 
+  // ==========================================================================
+  // FULL-SCREEN TEAR-OFF CALENDAR MODE ("TINH HOA VIỆT NAM" v1.7.0)
+  // ==========================================================================
+  const STORAGE_FS_AUTOSTART = 'lvn_fs_autostart_v1';
+  let isFullscreenCalendar = false;
+  let fsKeepScreenOn = false;
+  let fsAutoStart = loadJSON(STORAGE_FS_AUTOSTART, false);
+  let fsHudTimer = null;
+  let fsWakeLockSentinel = null;
+
+  const SEASON_KHANH_MOTTOS = {
+    spring: ['AN KHANG', 'THỊNH VƯỢNG'],
+    summer: ['VẠN SỰ', 'NHƯ Ý'],
+    autumn: ['PHÚC LỘC', 'THỌ TOÀN'],
+    winter: ['BÌNH AN', 'CÁT TƯỜNG']
+  };
+
+  function notifyAndroidFullscreen(enabled, keepOn) {
+    if (window.AndroidBridge && typeof window.AndroidBridge.setFullscreenMode === 'function') {
+      try {
+        window.AndroidBridge.setFullscreenMode(!!enabled, !!keepOn);
+      } catch {}
+    }
+  }
+
+  async function syncWebWakeLock(enable) {
+    if (!('wakeLock' in navigator) || !navigator.wakeLock) return;
+    try {
+      if (enable) {
+        if (!fsWakeLockSentinel) {
+          fsWakeLockSentinel = await navigator.wakeLock.request('screen');
+          fsWakeLockSentinel.addEventListener('release', () => {
+            fsWakeLockSentinel = null;
+          });
+        }
+      } else if (fsWakeLockSentinel) {
+        await fsWakeLockSentinel.release();
+        fsWakeLockSentinel = null;
+      }
+    } catch {
+      /* ignore unsupported or battery-saver wakeLock rejection */
+    }
+  }
+
+  function showFsHud(autoHide = true) {
+    const hud = document.getElementById('lfs-hud');
+    if (!hud) return;
+    hud.classList.remove('is-hidden');
+    if (fsHudTimer) clearTimeout(fsHudTimer);
+    if (autoHide) {
+      fsHudTimer = setTimeout(() => {
+        if (isFullscreenCalendar && document.activeElement?.closest('#lfs-hud') === null) {
+          hud.classList.add('is-hidden');
+        }
+      }, 4000);
+    }
+  }
+
+  function toggleFsHud() {
+    const hud = document.getElementById('lfs-hud');
+    if (!hud) return;
+    if (hud.classList.contains('is-hidden')) {
+      showFsHud(true);
+    } else {
+      if (fsHudTimer) clearTimeout(fsHudTimer);
+      hud.classList.add('is-hidden');
+    }
+  }
+
+  function spawnFsTearGhost(direction) {
+    const poster = document.getElementById('lfs-poster');
+    if (!poster) return;
+    try {
+      const rect = poster.getBoundingClientRect();
+      if (rect.width < 120 || rect.height < 120) return;
+      const ghost = poster.cloneNode(true);
+      ghost.removeAttribute('id');
+      ghost.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+      const ghostHud = ghost.querySelector('.lfs-hud');
+      if (ghostHud) ghostHud.remove();
+      ghost.classList.add('lfs-tear-ghost', direction === 'prev' ? 'is-prev' : 'is-next');
+      ghost.style.left = `${rect.left}px`;
+      ghost.style.top = `${rect.top}px`;
+      ghost.style.width = `${rect.width}px`;
+      ghost.style.height = `${rect.height}px`;
+      ghost.style.margin = '0';
+      document.body.appendChild(ghost);
+      setTimeout(() => {
+        if (ghost.parentNode) ghost.parentNode.removeChild(ghost);
+      }, 460);
+    } catch {
+      /* fallback silently */
+    }
+  }
+
+  function renderFullscreenSheet() {
+    const overlay = document.getElementById('lich-fullscreen-overlay');
+    const poster = document.getElementById('lfs-poster');
+    if (!overlay || !poster) return;
+
+    const p = getActiveProfile();
+    const profileYear = getProfileLunarYear(p);
+    const { day, month, year } = state.selectedDate;
+    const meta = E.getBlocSheetMetadata(day, month, year);
+    const evalInfo = E.evaluateDayForProfile(day, month, year, profileYear);
+    const holidays = E.getHolidaysForDate(day, month, year, meta.lunar);
+    const season = E.detectSeason(day, month, year);
+    const isSolarNewYear = month === 1 && day === 1;
+    const isLunarTet = !meta.lunar.leap && meta.lunar.month === 1 && meta.lunar.day >= 1 && meta.lunar.day <= 5;
+    const isFestive = meta.dayOfWeek === 0 || holidays.some(h => h.type === 'tet' || h.type === 'national');
+    const isLunarFestive = meta.lunar.day === 1 || meta.lunar.day === 15;
+
+    // 1. Seasonal Tinh Hoa Viet Nam Poster Artwork
+    const artSeason = (isSolarNewYear || isLunarTet) ? 'spring' : season.id;
+    poster.dataset.season = artSeason;
+    const uris = window.TINHHOA_DATA_URIS;
+    if (uris && uris[artSeason]) {
+      poster.style.backgroundImage = `url("${uris[artSeason]}")`;
+    } else {
+      poster.style.backgroundImage = 'none';
+    }
+
+    // 2. Top Khánh Red Motto
+    const motto = (isSolarNewYear || isLunarTet) ? SEASON_KHANH_MOTTOS.spring : (SEASON_KHANH_MOTTOS[season.id] || SEASON_KHANH_MOTTOS.spring);
+    document.getElementById('lfs-motto-left').textContent = motto[0];
+    document.getElementById('lfs-motto-right').textContent = motto[1];
+
+    // 3. Calligraphic Top Greeting & Left Ribbon
+    const greetingEl = document.getElementById('lfs-greeting');
+    const ribbonEl = document.getElementById('lfs-left-ribbon');
+    let greetingText = 'Vạn Sự Cát Tường';
+    if (isSolarNewYear || isLunarTet) {
+      greetingText = 'Chúc Mừng Năm Mới';
+    } else if (holidays.length > 0) {
+      greetingText = holidays[0].name;
+    } else if (season.id === 'spring') {
+      greetingText = 'Xuân An Khang Thịnh Vượng';
+    } else if (season.id === 'summer') {
+      greetingText = 'Hạ Sang Tươi Sáng Bình An';
+    } else if (season.id === 'autumn') {
+      greetingText = 'Thu Về Phú Quý Cát Tường';
+    } else {
+      greetingText = 'Đông Ấm An Yên Vạn Phúc';
+    }
+    greetingEl.textContent = greetingText;
+
+    if (isSolarNewYear) {
+      ribbonEl.innerHTML = `
+        <span class="lfs-ribbon-script">Happy<br/>New<br/>Year</span>
+        <span class="lfs-ribbon-tag">TẾT DƯƠNG LỊCH</span>
+      `;
+    } else if (isLunarTet) {
+      ribbonEl.innerHTML = `
+        <span class="lfs-ribbon-script">Chúc Tết<br/>${escapeHTML(meta.yearCC.name)}</span>
+        <span class="lfs-ribbon-tag">MÙNG ${meta.lunar.day} TẾT</span>
+      `;
+    } else if (holidays.length > 0) {
+      ribbonEl.innerHTML = `
+        <span class="lfs-ribbon-script">${escapeHTML(holidays[0].short || holidays[0].name)}</span>
+        <span class="lfs-ribbon-tag">${escapeHTML(holidays[0].name)}</span>
+      `;
+    } else if (FL) {
+      const fl = FL.getDailyFolklore(day, month, year, meta.lunar, season.id, holidays, state.folkloreOffset);
+      const shortQ = fl.quote.text.length > 74 ? fl.quote.text.slice(0, 72).trim() + '…' : fl.quote.text;
+      ribbonEl.innerHTML = `<div class="lfs-ribbon-quote">“${escapeHTML(shortQ)}”</div>`;
+    } else {
+      ribbonEl.innerHTML = '';
+    }
+
+    // 4. Giant Solar Day Numeral
+    const bigDayEl = document.getElementById('lfs-big-day');
+    bigDayEl.textContent = String(day);
+    bigDayEl.classList.toggle('is-festive', isFestive);
+
+    // 5. Classic 3-Column Footer — Left Column
+    document.getElementById('lfs-year-badge').textContent = String(year);
+    document.getElementById('lfs-solar-month').textContent = meta.solarMonthUpper;
+    document.getElementById('lfs-solar-month-en').textContent = meta.englishMonth;
+    document.getElementById('lfs-lunar-month').textContent = meta.lunarMonthUpper;
+    document.getElementById('lfs-canchi-list').innerHTML = `
+      <div class="lfs-cc-row"><span class="lfs-cc-dot"></span><span>Tháng ${escapeHTML(meta.monthCC.name)}</span></div>
+      <div class="lfs-cc-row"><span class="lfs-cc-dot"></span><span>Ngày ${escapeHTML(meta.dayCC.name)}</span></div>
+      <div class="lfs-cc-row"><span class="lfs-cc-dot"></span><span>Giờ ${escapeHTML(meta.firstHourCC)}</span></div>
+      <div class="lfs-cc-row"><span class="lfs-cc-dot"></span><span>Năm ${escapeHTML(meta.yearCC.name)}</span></div>
+    `;
+
+    // 6. Classic 3-Column Footer — Center Column
+    document.getElementById('lfs-weekday-vn').textContent = meta.weekdayUpper;
+    document.getElementById('lfs-weekday-en').textContent = meta.englishWeekday;
+    const qMini = document.getElementById('lfs-quality-mini');
+    qMini.textContent = evalInfo.isHoangDao ? 'Hoàng Đạo' : (evalInfo.isHacDao ? 'Hắc Đạo' : 'Bình Nhật');
+    qMini.className = 'lfs-quality-mini' + (evalInfo.isHoangDao ? ' is-hd' : (evalInfo.isHacDao ? ' is-bad' : ''));
+    const lunar3d = document.getElementById('lfs-lunar-day-3d');
+    lunar3d.textContent = String(meta.lunar.day);
+    lunar3d.classList.toggle('is-lunar-festive', isLunarFestive);
+
+    // 7. Classic 3-Column Footer — Right Column
+    document.getElementById('lfs-week-pill').textContent = `TUẦN ${meta.blocWeekStr}`;
+    document.getElementById('lfs-doy').textContent = meta.dayOfYearStr;
+    document.getElementById('lfs-week-strip').innerHTML = meta.weekStrip.map(w => `
+      <div class="lfs-ws-cell${w.isCurrent ? ' is-cur' : ''}${w.isSunday ? ' is-sun' : ''}${w.isOtherMonth ? ' is-other' : ''}" data-day="${w.day}" data-month="${w.month}" data-year="${w.year}" style="cursor:pointer;">
+        <span class="lfs-ws-lbl">${w.label}</span>
+        <span class="lfs-ws-num">${w.day}</span>
+      </div>
+    `).join('');
+
+    const stEl = document.getElementById('lfs-solar-terms');
+    if (meta.monthSolarTerms && meta.monthSolarTerms.length) {
+      stEl.innerHTML = meta.monthSolarTerms.slice(0, 2).map(st =>
+        `<div>Ngày ${String(st.lunarDay).padStart(2, '0')} ${escapeHTML(st.name)} (${escapeHTML(st.timeStr)})</div>`
+      ).join('');
+    } else {
+      stEl.innerHTML = `<div>Tiết ${escapeHTML(evalInfo.tietKhi)}</div>`;
+    }
+
+    document.getElementById('lfs-meta-row').textContent =
+      `Hành ${meta.element} • Trực ${meta.truc.name} • ${meta.tu28.name}`;
+    document.getElementById('lfs-hd-hours').textContent =
+      meta.gioHoangDao.map(g => E.CHI[g.chi]).join(' • ');
+
+    // 8. Sync HUD controls
+    const mSel = document.getElementById('lfs-month-select');
+    const ySel = document.getElementById('lfs-year-select');
+    if (mSel) mSel.value = String(month);
+    if (ySel) ySel.value = String(year);
+    const fsSnd = document.getElementById('lfs-sound-btn');
+    if (fsSnd) {
+      fsSnd.textContent = tearSoundEnabled ? '🔊' : '🔇';
+      fsSnd.classList.toggle('is-active', tearSoundEnabled);
+    }
+    const fsWake = document.getElementById('lfs-wake-btn');
+    if (fsWake) {
+      fsWake.classList.toggle('is-active', fsKeepScreenOn);
+      fsWake.title = fsKeepScreenOn ? 'Đang giữ sáng màn hình (chạm để tắt)' : 'Giữ sáng màn hình khi để bàn';
+    }
+    const fsAuto = document.getElementById('lfs-autostart-btn');
+    if (fsAuto) {
+      fsAuto.classList.toggle('is-active', fsAutoStart);
+      fsAuto.title = fsAutoStart ? 'Đang mở sẵn chế độ Full khi khởi động' : 'Mở sẵn chế độ Full khi vào ứng dụng';
+    }
+  }
+
+  function openFullscreenCalendar() {
+    const overlay = document.getElementById('lich-fullscreen-overlay');
+    if (!overlay) return;
+    isFullscreenCalendar = true;
+    overlay.hidden = false;
+    document.body.classList.add('lfs-open');
+    renderFullscreenSheet();
+    showFsHud(true);
+    notifyAndroidFullscreen(true, fsKeepScreenOn);
+    if (fsKeepScreenOn) syncWebWakeLock(true);
+  }
+
+  function closeFullscreenCalendar() {
+    const overlay = document.getElementById('lich-fullscreen-overlay');
+    if (!overlay) return;
+    isFullscreenCalendar = false;
+    overlay.hidden = true;
+    document.body.classList.remove('lfs-open');
+    if (fsHudTimer) clearTimeout(fsHudTimer);
+    notifyAndroidFullscreen(false, false);
+    syncWebWakeLock(false);
+  }
+
   function stepDay(deltaDays) {
-    spawnTearGhost(deltaDays >= 0 ? 'next' : 'prev');
+    if (isFullscreenCalendar) {
+      spawnFsTearGhost(deltaDays >= 0 ? 'next' : 'prev');
+    } else {
+      spawnTearGhost(deltaDays >= 0 ? 'next' : 'prev');
+    }
     playPaperTearSound();
     const d = new Date(
       state.selectedDate.year,
@@ -277,6 +546,9 @@
     state.folkloreOffset = 0;
     applySeasonalTheme();
     renderCalendarModule();
+    if (isFullscreenCalendar) {
+      renderFullscreenSheet();
+    }
   }
 
   function renderCalendarModule() {
@@ -2615,7 +2887,212 @@
       });
     });
 
+    // ========================================================================
+    // FULL-SCREEN TEAR-OFF CALENDAR MODE BINDINGS (v1.7.0)
+    // ========================================================================
+    const fsOpenBtn = document.getElementById('cal-fullscreen-btn');
+    if (fsOpenBtn) {
+      fsOpenBtn.addEventListener('click', openFullscreenCalendar);
+    }
+
+    const fsMonthSel = document.getElementById('lfs-month-select');
+    const fsYearSel = document.getElementById('lfs-year-select');
+    if (fsMonthSel && !fsMonthSel.options.length) {
+      fsMonthSel.innerHTML = Array.from({ length: 12 }, (_, i) =>
+        `<option value="${i + 1}">Th.${i + 1}</option>`
+      ).join('');
+      fsMonthSel.addEventListener('change', () => {
+        const m = parseInt(fsMonthSel.value, 10);
+        if (m >= 1 && m <= 12) {
+          const maxD = new Date(state.selectedDate.year, m, 0).getDate();
+          state.selectedDate = { day: Math.min(state.selectedDate.day, maxD), month: m, year: state.selectedDate.year };
+          state.viewMonth = m;
+          state.folkloreOffset = 0;
+          applySeasonalTheme();
+          renderCalendarModule();
+          renderFullscreenSheet();
+          showFsHud(true);
+        }
+      });
+    }
+    if (fsYearSel && !fsYearSel.options.length) {
+      const yOpts = [];
+      for (let y = 1901; y <= 2099; y++) {
+        yOpts.push(`<option value="${y}">${y}</option>`);
+      }
+      fsYearSel.innerHTML = yOpts.join('');
+      fsYearSel.addEventListener('change', () => {
+        const y = parseInt(fsYearSel.value, 10);
+        if (y >= 1901 && y <= 2099) {
+          const maxD = new Date(y, state.selectedDate.month, 0).getDate();
+          state.selectedDate = { day: Math.min(state.selectedDate.day, maxD), month: state.selectedDate.month, year: y };
+          state.viewYear = y;
+          state.folkloreOffset = 0;
+          applySeasonalTheme();
+          renderCalendarModule();
+          renderFullscreenSheet();
+          showFsHud(true);
+        }
+      });
+    }
+
+    const fsPrevBtn = document.getElementById('lfs-prev-btn');
+    const fsNextBtn = document.getElementById('lfs-next-btn');
+    const fsTodayBtn = document.getElementById('lfs-today-btn');
+    const fsSoundBtn = document.getElementById('lfs-sound-btn');
+    const fsWakeBtn = document.getElementById('lfs-wake-btn');
+    const fsAutoBtn = document.getElementById('lfs-autostart-btn');
+    const fsCloseBtn = document.getElementById('lfs-close-btn');
+    const fsPeelBtn = document.getElementById('lfs-peel-corner');
+    const fsPoster = document.getElementById('lfs-poster');
+    const fsOverlay = document.getElementById('lich-fullscreen-overlay');
+    const fsWeekStrip = document.getElementById('lfs-week-strip');
+
+    if (fsPrevBtn) fsPrevBtn.addEventListener('click', (e) => { e.stopPropagation(); stepDay(-1); showFsHud(true); });
+    if (fsNextBtn) fsNextBtn.addEventListener('click', (e) => { e.stopPropagation(); stepDay(1); showFsHud(true); });
+    if (fsPeelBtn) fsPeelBtn.addEventListener('click', (e) => { e.stopPropagation(); stepDay(1); });
+    if (fsTodayBtn) {
+      fsTodayBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const t = new Date();
+        state.selectedDate = { day: t.getDate(), month: t.getMonth() + 1, year: t.getFullYear() };
+        state.viewMonth = state.selectedDate.month;
+        state.viewYear = state.selectedDate.year;
+        state.folkloreOffset = 0;
+        applySeasonalTheme();
+        renderCalendarModule();
+        renderFullscreenSheet();
+        showFsHud(true);
+      });
+    }
+    if (fsSoundBtn) {
+      fsSoundBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        tearSoundEnabled = !tearSoundEnabled;
+        saveJSON(STORAGE_TEAR_SOUND, tearSoundEnabled);
+        const mainSoundBtn = document.getElementById('lt-sound-btn');
+        if (mainSoundBtn) {
+          mainSoundBtn.textContent = tearSoundEnabled ? '🔊' : '🔇';
+          mainSoundBtn.classList.toggle('is-muted', !tearSoundEnabled);
+        }
+        renderFullscreenSheet();
+        showFsHud(true);
+      });
+    }
+    if (fsWakeBtn) {
+      fsWakeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        fsKeepScreenOn = !fsKeepScreenOn;
+        notifyAndroidFullscreen(isFullscreenCalendar, fsKeepScreenOn);
+        syncWebWakeLock(fsKeepScreenOn);
+        renderFullscreenSheet();
+        showFsHud(true);
+      });
+    }
+    if (fsAutoBtn) {
+      fsAutoBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        fsAutoStart = !fsAutoStart;
+        saveJSON(STORAGE_FS_AUTOSTART, fsAutoStart);
+        renderFullscreenSheet();
+        showFsHud(true);
+      });
+    }
+    if (fsCloseBtn) fsCloseBtn.addEventListener('click', (e) => { e.stopPropagation(); closeFullscreenCalendar(); });
+
+    // Clicking a date in the 7-day mini strip inside Full-Screen Footer
+    if (fsWeekStrip) {
+      fsWeekStrip.addEventListener('click', (e) => {
+        const cell = e.target.closest('.lfs-ws-cell');
+        if (!cell) return;
+        e.stopPropagation();
+        const d = parseInt(cell.dataset.day, 10);
+        const m = parseInt(cell.dataset.month, 10);
+        const y = parseInt(cell.dataset.year, 10);
+        if (d && m && y) {
+          const curJd = E.jdFromDate(state.selectedDate.day, state.selectedDate.month, state.selectedDate.year);
+          const nextJd = E.jdFromDate(d, m, y);
+          if (nextJd !== curJd) {
+            spawnFsTearGhost(nextJd > curJd ? 'next' : 'prev');
+            playPaperTearSound();
+            state.selectedDate = { day: d, month: m, year: y };
+            state.viewMonth = m;
+            state.viewYear = y;
+            state.folkloreOffset = 0;
+            applySeasonalTheme();
+            renderCalendarModule();
+            renderFullscreenSheet();
+          }
+        }
+      });
+    }
+
+    // Tap center poster to toggle HUD; swipe left/right to tear day
+    if (fsPoster) {
+      let fsTouchX = 0;
+      let fsTouchY = 0;
+      let fsSwiped = false;
+      fsPoster.addEventListener('touchstart', (e) => {
+        if (!e.touches || !e.touches.length) return;
+        fsTouchX = e.touches[0].clientX;
+        fsTouchY = e.touches[0].clientY;
+        fsSwiped = false;
+      }, { passive: true });
+      fsPoster.addEventListener('touchend', (e) => {
+        if (!e.changedTouches || !e.changedTouches.length) return;
+        const dx = e.changedTouches[0].clientX - fsTouchX;
+        const dy = e.changedTouches[0].clientY - fsTouchY;
+        if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+          fsSwiped = true;
+          stepDay(dx < 0 ? 1 : -1);
+        }
+      }, { passive: true });
+      fsPoster.addEventListener('click', (e) => {
+        if (fsSwiped) { fsSwiped = false; return; }
+        if (e.target.closest('#lfs-hud') || e.target.closest('#lfs-peel-corner') || e.target.closest('.lfs-ws-cell')) return;
+        toggleFsHud();
+      });
+    }
+
+    // Click dark backdrop outside poster on desktop to show HUD or exit
+    if (fsOverlay) {
+      fsOverlay.addEventListener('click', (e) => {
+        if (e.target === fsOverlay) closeFullscreenCalendar();
+      });
+    }
+
+    // Keyboard shortcuts while Full-Screen Calendar is open
+    document.addEventListener('keydown', (e) => {
+      if (!isFullscreenCalendar) return;
+      if (e.target && (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT')) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeFullscreenCalendar();
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        stepDay(1);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        stepDay(-1);
+      } else if (e.key === 't' || e.key === 'T') {
+        e.preventDefault();
+        if (fsTodayBtn) fsTodayBtn.click();
+      }
+    });
+
+    // Re-acquire Wake Lock if tab returns to foreground while keep-screen-on is active
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && isFullscreenCalendar && fsKeepScreenOn) {
+        syncWebWakeLock(true);
+      }
+    });
+
     renderAll();
+
+    // Auto-open Full-Screen Mode if user pinned 📌 auto-start
+    if (fsAutoStart) {
+      openFullscreenCalendar();
+    }
 
     // Live Can-Chi hour & clock tick (every 30s)
     setInterval(() => {
@@ -2630,6 +3107,10 @@
 
   // Native Android Back gesture/button handler
   window.__handleAndroidBack = () => {
+    if (isFullscreenCalendar) {
+      closeFullscreenCalendar();
+      return true;
+    }
     if (state.activeTab === 'vankhan') {
       if (state.vkPrayerId) {
         state.vkPrayerId = null;

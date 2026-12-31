@@ -1425,10 +1425,201 @@ const FengShuiEngine = (() => {
     };
   }
 
+  // ==========================================================================
+  // 6. CLASSIC VIETNAMESE BLOC SHEET METADATA (28 Tú, Tháng Đủ/Thiếu, Tiết Khí)
+  // ==========================================================================
+  const TU_28 = [
+    { name: 'Sao Giác', full: 'Giác Mộc Giao', nature: 'Cát' },
+    { name: 'Sao Cang', full: 'Cang Kim Long', nature: 'Hung' },
+    { name: 'Sao Đê', full: 'Đê Thổ Lạc', nature: 'Hung' },
+    { name: 'Sao Phòng', full: 'Phòng Nhật Thố', nature: 'Cát' },
+    { name: 'Sao Tâm', full: 'Tâm Nguyệt Hồ', nature: 'Hung' },
+    { name: 'Sao Vĩ', full: 'Vĩ Hỏa Hổ', nature: 'Cát' },
+    { name: 'Sao Cơ', full: 'Cơ Thủy Báo', nature: 'Cát' },
+    { name: 'Sao Đẩu', full: 'Đẩu Mộc Giải', nature: 'Cát' },
+    { name: 'Sao Ngưu', full: 'Ngưu Kim Ngưu', nature: 'Hung' },
+    { name: 'Sao Nữ', full: 'Nữ Thổ Bức', nature: 'Hung' },
+    { name: 'Sao Hư', full: 'Hư Nhật Thử', nature: 'Hung' },
+    { name: 'Sao Nguy', full: 'Nguy Nguyệt Yến', nature: 'Hung' },
+    { name: 'Sao Thất', full: 'Thất Hỏa Trư', nature: 'Cát' },
+    { name: 'Sao Bích', full: 'Bích Thủy Du', nature: 'Cát' },
+    { name: 'Sao Khuê', full: 'Khuê Mộc Lang', nature: 'Hung' },
+    { name: 'Sao Lâu', full: 'Lâu Kim Cẩu', nature: 'Cát' },
+    { name: 'Sao Vị', full: 'Vị Thổ Trĩ', nature: 'Cát' },
+    { name: 'Sao Mão', full: 'Mão Nhật Kê', nature: 'Hung' },
+    { name: 'Sao Tất', full: 'Tất Nguyệt Ô', nature: 'Cát' },
+    { name: 'Sao Chủy', full: 'Chủy Hỏa Hầu', nature: 'Hung' },
+    { name: 'Sao Sâm', full: 'Sâm Thủy Viên', nature: 'Cát' },
+    { name: 'Sao Tỉnh', full: 'Tỉnh Mộc Hãn', nature: 'Cát' },
+    { name: 'Sao Quỷ', full: 'Quỷ Kim Dương', nature: 'Hung' },
+    { name: 'Sao Liễu', full: 'Liễu Thổ Chương', nature: 'Hung' },
+    { name: 'Sao Tinh', full: 'Tinh Nhật Mã', nature: 'Hung' },
+    { name: 'Sao Trương', full: 'Trương Nguyệt Lộc', nature: 'Cát' },
+    { name: 'Sao Dực', full: 'Dực Hỏa Xà', nature: 'Hung' },
+    { name: 'Sao Chẩn', full: 'Chẩn Thủy Dẫn', nature: 'Cát' }
+  ];
+
+  const SOLAR_MONTH_VN_UPPER = [
+    '', 'THÁNG MỘT', 'THÁNG HAI', 'THÁNG BA', 'THÁNG TƯ', 'THÁNG NĂM', 'THÁNG SÁU',
+    'THÁNG BẢY', 'THÁNG TÁM', 'THÁNG CHÍN', 'THÁNG MƯỜI', 'THÁNG MƯỜI MỘT', 'THÁNG MƯỜI HAI'
+  ];
+  const LUNAR_MONTH_VN_UPPER = [
+    '', 'THÁNG GIÊNG', 'THÁNG HAI', 'THÁNG BA', 'THÁNG TƯ', 'THÁNG NĂM', 'THÁNG SÁU',
+    'THÁNG BẢY', 'THÁNG TÁM', 'THÁNG CHÍN', 'THÁNG MƯỜI', 'THÁNG MƯỜI MỘT', 'THÁNG CHẠP'
+  ];
+  const SOLAR_MONTH_EN = [
+    '', 'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December'
+  ];
+  const WEEKDAYS_EN_UPPER = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
+
+  function get28Tu(jd) {
+    // 2027-01-07 (JD 2461413) is Sao Giác (index 0)
+    const idx = ((jd - 2461413) % 28 + 28) % 28;
+    return TU_28[idx];
+  }
+
+  function findSolarTermTimeOnDay(jd, targetIdx) {
+    // Binary search fractional UTC+7 time [0..1) on date `jd` where sun longitude crosses targetIdx * 15°
+    const targetDeg = (targetIdx * 15) % 360;
+    let lo = 0;
+    let hi = 1;
+    for (let iter = 0; iter < 18; iter++) {
+      const mid = (lo + hi) * 0.5;
+      const deg = getSunLongitudeDeg(jd + mid, VN_TZ);
+      const diff = ((deg - targetDeg + 540) % 360) - 180;
+      if (diff >= 0) hi = mid;
+      else lo = mid;
+    }
+    const totalMins = Math.round(((lo + hi) * 0.5) * 1440);
+    const clamped = Math.max(0, Math.min(1439, totalMins));
+    const hh = String(Math.floor(clamped / 60)).padStart(2, '0');
+    const mi = String(clamped % 60).padStart(2, '0');
+    return `${hh}g${mi}`;
+  }
+
+  function getBlocSheetMetadata(dd, mm, yy) {
+    const lunar = convertSolar2Lunar(dd, mm, yy);
+    const jd = lunar.jd;
+    const dayCC = getDayCanChi(jd);
+    const monthCC = getMonthCanChi(lunar.month, lunar.year);
+    const yearCC = getYearCanChi(lunar.year);
+    const firstHourCan = (dayCC.can * 2) % 10;
+    const firstHourCC = `${CAN[firstHourCan]} ${CHI[0]}`;
+
+    // Lunar month length: (Đ) 30 days vs (T) 29 days
+    const monthStartJd = jd - (lunar.day - 1);
+    const day30Solar = jdToDate(monthStartJd + 29);
+    const day30Lunar = convertSolar2Lunar(day30Solar.day, day30Solar.month, day30Solar.year);
+    const lunarMonthDays = (day30Lunar.day === 30) ? 30 : 29;
+    const lunarMonthIsFull = lunarMonthDays === 30;
+    const lunarMonthTag = lunarMonthIsFull ? '(Đ)' : '(T)';
+
+    // Day of year (001..366) & Vietnamese bloc week number (Week 01 contains Jan 1, Mon-Sun)
+    const jan1Jd = jdFromDate(1, 1, yy);
+    const dayOfYear = jd - jan1Jd + 1;
+    const jan1Dow0Sun = (jan1Jd + 1) % 7;
+    const jan1DowMon0 = (jan1Dow0Sun + 6) % 7;
+    const week1MondayJd = jan1Jd - jan1DowMon0;
+    const blocWeekNum = Math.floor((jd - week1MondayJd) / 7) + 1;
+
+    // 7-day strip (Mon..Sun) for current week
+    const dow0Sun = (jd + 1) % 7;
+    const dowMon0 = (dow0Sun + 6) % 7;
+    const curMondayJd = jd - dowMon0;
+    const weekDayLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const weekStrip = [];
+    for (let i = 0; i < 7; i++) {
+      const s = jdToDate(curMondayJd + i);
+      weekStrip.push({
+        label: weekDayLabels[i],
+        day: s.day,
+        month: s.month,
+        year: s.year,
+        isCurrent: i === dowMon0,
+        isSunday: i === 6,
+        isOtherMonth: s.month !== mm
+      });
+    }
+
+    // 2 Solar Terms (Tiết Khí) occurring inside the current Lunar Month
+    const monthSolarTerms = [];
+    const tk2027 = (typeof window !== 'undefined' && window.TuVi2027Data && window.TuVi2027Data.tietKhi2027)
+      ? window.TuVi2027Data.tietKhi2027
+      : null;
+    for (let offset = 0; offset < lunarMonthDays; offset++) {
+      const dJd = monthStartJd + offset;
+      const deg0 = getSunLongitudeDeg(dJd, VN_TZ);
+      const deg1 = getSunLongitudeDeg(dJd + 1, VN_TZ);
+      const idx0 = Math.floor(deg0 / 15) % 24;
+      const idx1 = Math.floor(deg1 / 15) % 24;
+      if (idx1 !== idx0) {
+        const sDate = jdToDate(dJd);
+        const iso = `${sDate.year}-${String(sDate.month).padStart(2, '0')}-${String(sDate.day).padStart(2, '0')}`;
+        let timeStr = '';
+        if (tk2027 && tk2027[iso]) {
+          timeStr = tk2027[iso][1].replace(':', 'g');
+        } else {
+          timeStr = findSolarTermTimeOnDay(dJd, idx1);
+        }
+        monthSolarTerms.push({
+          lunarDay: offset + 1,
+          solarDay: sDate.day,
+          solarMonth: sDate.month,
+          solarYear: sDate.year,
+          name: TIET_KHI[idx1],
+          timeStr
+        });
+      }
+    }
+
+    // 28 Tú (prefer curated 2027 table, exact cyclic fallback for all years)
+    const isoToday = `${yy}-${String(mm).padStart(2, '0')}-${String(dd).padStart(2, '0')}`;
+    const tu2027 = (typeof window !== 'undefined' && window.TuVi2027Data && window.TuVi2027Data.tu28 && window.TuVi2027Data.tu28[isoToday])
+      ? window.TuVi2027Data.tu28[isoToday]
+      : null;
+    const tuFallback = get28Tu(jd);
+    const tuInfo = tu2027
+      ? { name: tu2027[0], full: tu2027[1], nature: tu2027[2] }
+      : tuFallback;
+
+    const trucIdx = (dayCC.chi - monthCC.chi + 12) % 12;
+    const truc = TRUC_12[trucIdx];
+
+    return {
+      lunar,
+      dayCC,
+      monthCC,
+      yearCC,
+      firstHourCC,
+      lunarMonthDays,
+      lunarMonthIsFull,
+      lunarMonthTag,
+      lunarMonthUpper: `${LUNAR_MONTH_VN_UPPER[lunar.month] || ('THÁNG ' + lunar.month)}${lunar.leap ? ' NHUẬN' : ''} ${lunarMonthTag}`,
+      solarMonthUpper: SOLAR_MONTH_VN_UPPER[mm] || `THÁNG ${mm}`,
+      englishMonth: SOLAR_MONTH_EN[mm] || '',
+      weekdayUpper: WEEKDAYS_VN[dow0Sun].toUpperCase(),
+      englishWeekday: WEEKDAYS_EN_UPPER[dow0Sun],
+      dayOfWeek: dow0Sun,
+      blocWeekNum,
+      blocWeekStr: String(blocWeekNum).padStart(2, '0'),
+      dayOfYear,
+      dayOfYearStr: String(dayOfYear).padStart(3, '0'),
+      weekStrip,
+      monthSolarTerms,
+      element: dayCC.napAm.element,
+      napAmName: dayCC.napAm.name,
+      truc,
+      tu28: tuInfo,
+      gioHoangDao: getGioHoangDao(jd)
+    };
+  }
+
   return {
     CAN, CHI, ZODIAC_SLUGS, ZODIAC_ANIMALS, WEEKDAYS_VN, LUNAR_MONTH_NAMES, DIRECTIONS_8,
     jdFromDate, jdToDate, convertSolar2Lunar, convertLunar2Solar, getLeapMonthOfYear,
-    getYearCanChi, getMonthCanChi, getDayCanChi, getNapAm, getTietKhi, getGioHoangDao,
+    getYearCanChi, getMonthCanChi, getDayCanChi, getNapAm, getTietKhi, getGioHoangDao, get28Tu,
+    getBlocSheetMetadata,
     getChiRelation, getCanRelation, compareElements,
     evaluateDayForProfile, getDailyPersonalInsights, detectSeason, getHolidaysForDate, getUpcomingHolidays,
     getCuuDieu, getHanNien, getTamTai, getKimLau, getHoangOc, getThaiTue, getDaiVan, getHoroscope,

@@ -4143,6 +4143,855 @@ body {
   }
 }
 
+/* =====================================================================
+   CHẾ ĐỘ LỊCH TỜ FULL MÀN HÌNH — "TINH HOA VIỆT NAM" (v1.7.0)
+   ===================================================================== */
+.cal-fs-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 13px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #b51f29;
+  white-space: nowrap;
+  border: 1px solid rgba(196, 46, 54, 0.24);
+  background: linear-gradient(145deg, rgba(255, 246, 238, 0.95), rgba(248, 232, 218, 0.9));
+}
+.cal-fs-btn:hover {
+  color: #8f121a;
+  border-color: rgba(196, 46, 54, 0.48);
+}
+
+body.lfs-open {
+  overflow: hidden !important;
+  touch-action: none;
+}
+
+.lfs-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 35%, #2b1817 0%, #140c0c 72%, #090606 100%);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.lfs-overlay[hidden] {
+  display: none !important;
+}
+
+.lfs-poster {
+  position: relative;
+  height: min(96dvh, 920px);
+  width: auto;
+  aspect-ratio: 3 / 4.25;
+  max-width: 96vw;
+  max-height: 96dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  border-radius: 18px;
+  background-color: #fdf2e0;
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+  box-shadow:
+    0 24px 70px rgba(0, 0, 0, 0.65),
+    0 0 0 1px rgba(243, 210, 146, 0.45);
+  color: #2b211a;
+  touch-action: pan-y;
+}
+
+.lfs-poster[data-season="summer"] { background-color: #eef9f6; }
+.lfs-poster[data-season="autumn"] { background-color: #fdf3e3; }
+.lfs-poster[data-season="winter"] { background-color: #eff5fa; }
+
+/* Layer 1: Đỉnh tờ lịch — Nẹp Khánh Đỏ Chúc Phúc */
+.lfs-khanh-bar {
+  position: relative;
+  z-index: 3;
+  flex-shrink: 0;
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, #d2232a 0%, #ab151c 58%, #8f0f15 100%);
+  border-bottom: 2px solid #eab95c;
+  box-shadow: 0 3px 10px rgba(100, 10, 15, 0.34);
+}
+
+.lfs-khanh-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 3px 18px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #7c0d13, #5c080d);
+  border: 1.5px solid #f5cf72;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.4), 0 1px 0 rgba(255, 232, 168, 0.35);
+  color: #ffe394;
+  font-size: clamp(11px, 1.55dvh, 14px);
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+  white-space: nowrap;
+}
+
+.lfs-khanh-emblem {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffe79a 0%, #d89624 72%, #9a5d0c 100%);
+  color: #8c0f15;
+  font-size: 13px;
+  line-height: 1;
+  box-shadow: 0 0 0 1.5px #ffe9a8;
+}
+
+/* Auto-hide Floating HUD */
+.lfs-hud {
+  position: absolute;
+  top: calc(44px + env(safe-area-inset-top, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: calc(100% - 16px);
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: rgba(24, 18, 17, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 231, 172, 0.32);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38);
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.lfs-hud.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%) translateY(-10px);
+}
+
+.lfs-hud-btn {
+  border: 0;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff6e8;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  height: 30px;
+  min-width: 30px;
+  padding: 0 7px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.16s ease, transform 0.12s ease;
+  white-space: nowrap;
+}
+
+.lfs-hud-btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.lfs-hud-btn:active {
+  transform: scale(0.94);
+}
+
+.lfs-hud-btn.is-active {
+  background: linear-gradient(135deg, #e5a938, #c77e14);
+  color: #1f1407;
+}
+
+.lfs-hud-text {
+  font-size: 11.5px;
+  padding: 0 9px;
+}
+
+.lfs-hud-close {
+  background: rgba(217, 45, 55, 0.88);
+  color: #ffffff;
+}
+.lfs-hud-close:hover {
+  background: #e12632;
+}
+
+.lfs-hud-sep {
+  width: 1px;
+  height: 18px;
+  background: rgba(255, 255, 255, 0.22);
+  margin: 0 2px;
+}
+
+.lfs-hud-select {
+  height: 30px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff6e8;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 0 6px;
+  cursor: pointer;
+  outline: none;
+}
+
+.lfs-hud-select option {
+  background: #231918;
+  color: #fff6e8;
+}
+
+/* Layer 2: Thân Tờ Lịch — Số Dương Lịch Siêu Lớn trên Nền Tranh */
+.lfs-hero-stage {
+  position: relative;
+  z-index: 2;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 14px 4px;
+}
+
+.lfs-top-meta {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.lfs-greeting-wrap {
+  flex: 1;
+  text-align: center;
+  padding-left: 44px;
+}
+
+.lfs-greeting {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: clamp(16px, 2.75dvh, 26px);
+  color: #b51f29;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  text-shadow:
+    0 1px 0 rgba(255, 250, 240, 0.92),
+    0 2px 8px rgba(255, 244, 224, 0.85);
+}
+
+.lfs-brand-seal {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 10px;
+  background: rgba(255, 251, 242, 0.82);
+  border: 1px solid rgba(206, 146, 56, 0.45);
+  box-shadow: 0 3px 10px rgba(120, 74, 24, 0.12);
+  line-height: 1.05;
+}
+
+.lfs-seal-top {
+  font-size: 9px;
+  font-weight: 800;
+  color: #0e7a82;
+  letter-spacing: 0.04em;
+}
+
+.lfs-seal-main {
+  font-size: 11px;
+  font-weight: 900;
+  color: #c81d25;
+  letter-spacing: 0.05em;
+}
+
+.lfs-seal-sub {
+  font-size: 7.5px;
+  font-weight: 700;
+  color: #8b6534;
+  letter-spacing: 0.04em;
+  margin-top: 1px;
+}
+
+.lfs-center-canvas {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: clamp(4px, 1.4dvh, 18px);
+}
+
+.lfs-left-ribbon {
+  position: absolute;
+  left: 2px;
+  top: clamp(32px, 8dvh, 84px);
+  max-width: 34%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  pointer-events: none;
+}
+
+.lfs-ribbon-script {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: clamp(14px, 2.3dvh, 22px);
+  line-height: 1.12;
+  color: #c81e27;
+  text-shadow:
+    0 1px 0 rgba(255, 252, 246, 0.96),
+    0 0 10px rgba(255, 246, 230, 0.95);
+}
+
+.lfs-ribbon-tag {
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(206, 28, 37, 0.12);
+  border: 1px solid rgba(206, 28, 37, 0.34);
+  color: #a6141c;
+  font-size: clamp(8.5px, 1.15dvh, 11px);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  backdrop-filter: blur(2px);
+}
+
+.lfs-ribbon-quote {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-size: clamp(10px, 1.35dvh, 12.5px);
+  line-height: 1.35;
+  color: #6b4c33;
+  background: rgba(255, 251, 243, 0.72);
+  padding: 5px 8px;
+  border-radius: 10px;
+  border-left: 2.5px solid #d49638;
+  text-align: left;
+  box-shadow: 0 2px 8px rgba(120, 74, 24, 0.08);
+}
+
+.lfs-big-day {
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  font-weight: 900;
+  font-size: clamp(118px, 24.5dvh, 215px);
+  line-height: 0.86;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: #0f6f78;
+  text-shadow:
+    0 3px 0 rgba(255, 252, 245, 0.96),
+    0 0 22px rgba(255, 248, 236, 0.9),
+    0 12px 24px rgba(15, 70, 78, 0.22);
+  transition: transform 0.24s ease;
+}
+
+.lfs-big-day.is-festive {
+  color: #dc2028;
+  text-shadow:
+    0 3px 0 rgba(255, 252, 245, 0.96),
+    0 0 24px rgba(255, 246, 232, 0.92),
+    0 12px 26px rgba(190, 24, 32, 0.28);
+}
+
+/* Layer 3: Chân Tờ Lịch 3 Cột Kinh Điển */
+.lfs-footer-3col {
+  position: relative;
+  z-index: 4;
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: 31% 29% 40%;
+  align-items: stretch;
+  gap: 4px;
+  padding: 9px 12px 12px;
+  background: linear-gradient(180deg, rgba(254, 248, 238, 0.82) 0%, rgba(253, 246, 234, 0.96) 24%, rgba(253, 245, 232, 0.99) 100%);
+  border-top: 1px solid rgba(206, 152, 76, 0.32);
+}
+
+.lfs-poster[data-season="summer"] .lfs-footer-3col {
+  background: linear-gradient(180deg, rgba(242, 251, 249, 0.82) 0%, rgba(243, 251, 249, 0.97) 25%, #f3fbf9 100%);
+}
+.lfs-poster[data-season="winter"] .lfs-footer-3col {
+  background: linear-gradient(180deg, rgba(243, 248, 252, 0.84) 0%, rgba(244, 248, 252, 0.97) 25%, #f4f8fc 100%);
+}
+
+/* Column 1: Left */
+.lfs-col-left {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-width: 0;
+  padding-right: 4px;
+  border-right: 1px dashed rgba(182, 134, 72, 0.28);
+}
+
+.lfs-year-badge {
+  font-size: clamp(22px, 3.4dvh, 32px);
+  font-weight: 900;
+  line-height: 0.96;
+  letter-spacing: -0.03em;
+  background: linear-gradient(180deg, #df3b2c 0%, #c6841c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.9));
+}
+
+.lfs-solar-month {
+  margin-top: 2px;
+  font-size: clamp(10.5px, 1.55dvh, 14px);
+  font-weight: 900;
+  color: #c81e27;
+  line-height: 1.12;
+  white-space: nowrap;
+}
+
+.lfs-solar-month-en {
+  font-size: clamp(9.5px, 1.35dvh, 12px);
+  font-weight: 700;
+  color: #d07855;
+  line-height: 1.15;
+  margin-bottom: 3px;
+}
+
+.lfs-lunar-month {
+  font-size: clamp(8.8px, 1.25dvh, 11px);
+  font-weight: 800;
+  color: #0e7a82;
+  line-height: 1.18;
+  margin-bottom: 4px;
+}
+
+.lfs-canchi-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5px;
+}
+
+.lfs-cc-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: clamp(8.6px, 1.18dvh, 10.6px);
+  font-weight: 700;
+  color: #4b392b;
+  line-height: 1.22;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lfs-cc-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  flex-shrink: 0;
+  background: #c83e37;
+}
+
+/* Column 2: Center */
+.lfs-col-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  text-align: center;
+  min-width: 0;
+  padding: 0 2px;
+}
+
+.lfs-weekday-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 4px;
+  line-height: 1.1;
+}
+
+.lfs-weekday-vn {
+  font-size: clamp(12.5px, 1.9dvh, 17px);
+  font-weight: 900;
+  color: #cf1f27;
+  letter-spacing: 0.01em;
+}
+
+.lfs-weekday-en {
+  font-size: clamp(8.5px, 1.15dvh, 10.5px);
+  font-weight: 700;
+  color: #d67e6a;
+  letter-spacing: 0.04em;
+}
+
+.lfs-lunar-tag-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 3px;
+}
+
+.lfs-al-chip {
+  font-size: 8.5px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(14, 122, 130, 0.14);
+  color: #0e7a82;
+}
+
+.lfs-quality-mini {
+  font-size: 8.5px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(212, 149, 42, 0.16);
+  color: #966111;
+}
+
+.lfs-quality-mini.is-hd {
+  background: rgba(16, 150, 104, 0.15);
+  color: #0a7a54;
+}
+
+.lfs-quality-mini.is-bad {
+  background: rgba(214, 54, 62, 0.14);
+  color: #b71f27;
+}
+
+.lfs-lunar-day-3d {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 900;
+  font-size: clamp(50px, 9.2dvh, 84px);
+  line-height: 0.92;
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+  color: #4dc5d4;
+  -webkit-text-stroke: 1px #178696;
+  text-shadow:
+    1px 1px 0 #1f9aa8,
+    2px 2px 0 #177f8c,
+    3px 3px 0 #106570,
+    4px 4px 0 #0b4c56,
+    5px 7px 12px rgba(11, 76, 86, 0.34);
+}
+
+.lfs-lunar-day-3d.is-lunar-festive {
+  color: #ef4b4b;
+  -webkit-text-stroke: 1px #a6141c;
+  text-shadow:
+    1px 1px 0 #c9222a,
+    2px 2px 0 #a91820,
+    3px 3px 0 #8a1017,
+    4px 4px 0 #690a10,
+    5px 7px 12px rgba(138, 16, 23, 0.34);
+}
+
+/* Column 3: Right */
+.lfs-col-right {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 3px;
+  min-width: 0;
+  padding-left: 6px;
+  border-left: 1px dashed rgba(182, 134, 72, 0.28);
+}
+
+.lfs-week-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.lfs-week-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1.5px 7px;
+  border-radius: 999px;
+  border: 1px solid #0e7a82;
+  background: rgba(14, 122, 130, 0.08);
+  color: #0e7a82;
+  font-size: clamp(8.2px, 1.12dvh, 10px);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.lfs-doy {
+  font-size: clamp(9.5px, 1.25dvh, 11.5px);
+  font-weight: 900;
+  color: #c81e27;
+  font-variant-numeric: tabular-nums;
+}
+
+.lfs-week-strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 1px;
+  text-align: center;
+  padding: 2px 0;
+  border-top: 1px solid rgba(182, 134, 72, 0.22);
+  border-bottom: 1px solid rgba(182, 134, 72, 0.22);
+}
+
+.lfs-ws-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  padding: 1px 0;
+}
+
+.lfs-ws-lbl {
+  font-size: 7px;
+  font-weight: 700;
+  color: #8b735d;
+  line-height: 1.1;
+}
+
+.lfs-ws-num {
+  font-size: clamp(8px, 1.1dvh, 9.8px);
+  font-weight: 800;
+  color: #3d2f24;
+  line-height: 1.2;
+}
+
+.lfs-ws-cell.is-other .lfs-ws-num {
+  color: #b49f8a;
+  font-weight: 600;
+}
+
+.lfs-ws-cell.is-sun .lfs-ws-lbl,
+.lfs-ws-cell.is-sun .lfs-ws-num {
+  color: #cf1f27;
+}
+
+.lfs-ws-cell.is-cur {
+  background: #cf1f27;
+}
+
+.lfs-ws-cell.is-cur .lfs-ws-lbl,
+.lfs-ws-cell.is-cur .lfs-ws-num {
+  color: #ffffff;
+}
+
+.lfs-solar-terms {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: clamp(7.8px, 1.08dvh, 9.6px);
+  font-weight: 800;
+  color: #0e7a82;
+  line-height: 1.24;
+}
+
+.lfs-meta-row {
+  font-size: clamp(7.8px, 1.08dvh, 9.6px);
+  font-weight: 700;
+  color: #46362a;
+  line-height: 1.24;
+}
+
+.lfs-hd-box {
+  font-size: clamp(7.6px, 1.05dvh, 9.4px);
+  line-height: 1.26;
+  color: #4a3a2d;
+  padding-right: 26px;
+}
+
+.lfs-hd-label {
+  font-weight: 800;
+  color: #b51f29;
+  margin-right: 3px;
+}
+
+.lfs-hd-hours {
+  font-weight: 700;
+  color: #2f241c;
+}
+
+/* Layer 4: Góc Bóc Giấy 3D (Bottom-Right Corner) */
+.lfs-peel-corner {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 12;
+  width: 58px;
+  height: 58px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.lfs-peel-fold {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 0 0 46px 46px;
+  border-color: transparent transparent #e6d2b5 transparent;
+  filter: drop-shadow(-3px -3px 5px rgba(80, 48, 18, 0.28));
+  transition: border-width 0.22s ease;
+}
+
+.lfs-peel-corner::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 46px;
+  height: 46px;
+  background: linear-gradient(135deg, rgba(255, 250, 240, 0.96) 0%, rgba(235, 212, 178, 0.95) 48%, rgba(185, 42, 46, 0.9) 50%, rgba(145, 20, 25, 0.94) 100%);
+  clip-path: polygon(100% 0, 0 100%, 100% 100%);
+  pointer-events: none;
+  transition: transform 0.22s ease;
+}
+
+.lfs-peel-corner:hover .lfs-peel-fold {
+  border-width: 0 0 54px 54px;
+}
+
+.lfs-peel-hint {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  z-index: 2;
+  font-size: 7.5px;
+  font-weight: 800;
+  color: #fff6df;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+/* 3D Full-Screen Page Tear Ghost Animation */
+.lfs-tear-ghost {
+  position: fixed !important;
+  z-index: 10050 !important;
+  pointer-events: none !important;
+  transform-origin: top center;
+  will-change: transform, opacity;
+}
+
+.lfs-tear-ghost.is-next {
+  animation: lfsTearNext 0.44s cubic-bezier(0.32, 0.04, 0.24, 1) forwards;
+}
+
+.lfs-tear-ghost.is-prev {
+  animation: lfsTearPrev 0.4s cubic-bezier(0.24, 0.72, 0.28, 1) forwards;
+}
+
+@keyframes lfsTearNext {
+  0% {
+    transform: perspective(1200px) rotateX(0deg) rotateZ(0deg) translateY(0);
+    opacity: 1;
+  }
+  35% {
+    transform: perspective(1200px) rotateX(18deg) rotateZ(-3deg) translateY(18px);
+    opacity: 0.94;
+  }
+  100% {
+    transform: perspective(1200px) rotateX(62deg) rotateZ(-11deg) translateY(135px) scale(0.92);
+    opacity: 0;
+  }
+}
+
+@keyframes lfsTearPrev {
+  0% {
+    transform: perspective(1200px) rotateY(0deg) translateX(0);
+    opacity: 0.96;
+  }
+  100% {
+    transform: perspective(1200px) rotateY(32deg) translateX(110px) scale(0.94);
+    opacity: 0;
+  }
+}
+
+/* Mobile Edge-to-Edge Poster Mode (360–600px) */
+@media (max-width: 600px) {
+  .lfs-poster {
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    max-width: 100vw;
+    max-height: 100dvh;
+    aspect-ratio: auto;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .lfs-khanh-bar {
+    padding-top: calc(7px + env(safe-area-inset-top, 0px));
+    padding-bottom: 7px;
+  }
+  .lfs-hud {
+    top: calc(44px + env(safe-area-inset-top, 0px));
+    gap: 3px;
+    padding: 4px 6px;
+  }
+  .lfs-hud-btn {
+    height: 28px;
+    min-width: 26px;
+    padding: 0 5px;
+    font-size: 12px;
+  }
+  .lfs-hud-text {
+    font-size: 10.5px;
+    padding: 0 7px;
+  }
+  .lfs-hud-select {
+    height: 28px;
+    font-size: 10.5px;
+    padding: 0 4px;
+  }
+  .lfs-footer-3col {
+    padding: 8px 8px calc(10px + env(safe-area-inset-bottom, 0px));
+    grid-template-columns: 31% 27% 42%;
+    gap: 3px;
+  }
+  .lfs-greeting-wrap {
+    padding-left: 14px;
+  }
+  .lfs-left-ribbon {
+    max-width: 37%;
+  }
+  .lfs-peel-corner {
+    width: 48px;
+    height: 48px;
+  }
+  .lfs-peel-fold {
+    border-width: 0 0 38px 38px;
+  }
+  .lfs-peel-corner::after {
+    width: 38px;
+    height: 38px;
+  }
+}
+
 
 
 

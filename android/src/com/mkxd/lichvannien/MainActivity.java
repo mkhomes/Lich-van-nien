@@ -14,6 +14,7 @@ import android.view.View;
 import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
+import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -29,8 +30,10 @@ import android.window.OnBackInvokedDispatcher;
 public class MainActivity extends Activity {
 
     private static final int BG_COLOR = Color.parseColor("#E8EEF5");
+    private FrameLayout rootLayout;
     private WebView webView;
     private long lastBackPressMs = 0L;
+    private boolean isFullscreenMode = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -39,6 +42,7 @@ public class MainActivity extends Activity {
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(BG_COLOR);
         root.setFitsSystemWindows(true);
+        this.rootLayout = root;
 
         try {
             webView = new WebView(this);
@@ -133,7 +137,7 @@ public class MainActivity extends Activity {
         window.setStatusBarColor(BG_COLOR);
         window.setNavigationBarColor(BG_COLOR);
         if (Build.VERSION.SDK_INT >= 30) {
-            Api30Helper.setupLightBarsAndInsets(window, root);
+            Api30Helper.setupLightBarsAndInsets(window, root, this);
         } else {
             int flags = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
             if (Build.VERSION.SDK_INT >= 26) {
@@ -144,6 +148,57 @@ public class MainActivity extends Activity {
                 decor.setSystemUiVisibility(flags);
             }
         }
+    }
+
+    @SuppressWarnings("deprecation")
+    void applyFullscreenMode(final boolean enabled, final boolean keepScreenOn) {
+        runOnUiThread(() -> {
+            try {
+                this.isFullscreenMode = enabled;
+                Window window = getWindow();
+                if (window == null) return;
+
+                if (enabled && keepScreenOn) {
+                    window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                } else {
+                    window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                }
+
+                if (rootLayout != null) {
+                    rootLayout.setFitsSystemWindows(!enabled);
+                    if (enabled) {
+                        rootLayout.setPadding(0, 0, 0, 0);
+                    } else {
+                        rootLayout.requestApplyInsets();
+                    }
+                }
+
+                if (Build.VERSION.SDK_INT >= 30) {
+                    Api30Helper.setImmersive(window, enabled);
+                } else {
+                    View decor = window.getDecorView();
+                    if (decor != null) {
+                        if (enabled) {
+                            decor.setSystemUiVisibility(
+                                View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                                    | View.SYSTEM_UI_FLAG_FULLSCREEN
+                                    | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                                    | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                                    | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                                    | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                            );
+                        } else {
+                            int flags = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+                            if (Build.VERSION.SDK_INT >= 26) {
+                                flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                            }
+                            decor.setSystemUiVisibility(flags);
+                        }
+                    }
+                }
+            } catch (Throwable ignored) {
+            }
+        });
     }
 
     private void handleBackNavigation() {
@@ -196,7 +251,7 @@ public class MainActivity extends Activity {
     }
 
     private static final class Api30Helper {
-        static void setupLightBarsAndInsets(Window window, View root) {
+        static void setupLightBarsAndInsets(Window window, View root, final MainActivity activity) {
             WindowInsetsController ctrl = window.getInsetsController();
             if (ctrl != null) {
                 ctrl.setSystemBarsAppearance(
@@ -207,12 +262,36 @@ public class MainActivity extends Activity {
                 );
             }
             root.setOnApplyWindowInsetsListener((v, insets) -> {
+                if (activity.isFullscreenMode) {
+                    v.setPadding(0, 0, 0, 0);
+                    return insets;
+                }
                 Insets sys = insets.getInsets(
                     WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout()
                 );
                 v.setPadding(sys.left, sys.top, sys.right, sys.bottom);
                 return insets;
             });
+        }
+
+        static void setImmersive(Window window, boolean enabled) {
+            window.setDecorFitsSystemWindows(!enabled);
+            WindowInsetsController ctrl = window.getInsetsController();
+            if (ctrl == null) return;
+            if (enabled) {
+                ctrl.setSystemBarsBehavior(
+                    WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                );
+                ctrl.hide(WindowInsets.Type.systemBars());
+            } else {
+                ctrl.show(WindowInsets.Type.systemBars());
+                ctrl.setSystemBarsAppearance(
+                    WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                        | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,
+                    WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                        | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+                );
+            }
         }
     }
 
@@ -231,10 +310,19 @@ public class MainActivity extends Activity {
     }
 
     private static final class AndroidBridge {
+        private final MainActivity activity;
         private final Context ctx;
 
-        AndroidBridge(Context ctx) {
-            this.ctx = ctx.getApplicationContext();
+        AndroidBridge(MainActivity activity) {
+            this.activity = activity;
+            this.ctx = activity.getApplicationContext();
+        }
+
+        @JavascriptInterface
+        public void setFullscreenMode(boolean enabled, boolean keepScreenOn) {
+            if (activity != null) {
+                activity.applyFullscreenMode(enabled, keepScreenOn);
+            }
         }
 
         @JavascriptInterface

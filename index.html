@@ -108,6 +108,12 @@
               <button type="button" data-mode="week">Tuần</button>
               <button type="button" data-mode="month" class="active">Tháng</button>
             </div>
+
+            <!-- Full-Screen Tear-Off Calendar Mode Trigger -->
+            <button type="button" id="cal-fullscreen-btn" class="neu-btn cal-fs-btn" title="Mở chế độ Lịch Tờ Full Màn Hình (Tinh Hoa Việt Nam)" aria-label="Mở chế độ Lịch Tờ Full Màn Hình">
+              <span aria-hidden="true">⛶</span>
+              <span>Lịch Full</span>
+            </button>
           </div>
         </div>
 
@@ -290,6 +296,101 @@
       </footer>
     </div>
   </main>
+
+  <!-- ================================================================
+       CHẾ ĐỘ LỊCH TỜ FULL MÀN HÌNH — "TINH HOA VIỆT NAM" (v1.7.0)
+       ================================================================ -->
+  <section id="lich-fullscreen-overlay" class="lfs-overlay" hidden aria-label="Lịch Tờ Full Màn Hình Tinh Hoa Việt Nam" role="dialog" aria-modal="true">
+    <div id="lfs-poster" class="lfs-poster" data-season="spring">
+      <!-- Đỉnh tờ lịch: Nẹp Khánh Đỏ Chúc Phúc -->
+      <header class="lfs-khanh-bar">
+        <div class="lfs-khanh-pill">
+          <span id="lfs-motto-left">AN KHANG</span>
+          <span class="lfs-khanh-emblem" aria-hidden="true">❀</span>
+          <span id="lfs-motto-right">THỊNH VƯỢNG</span>
+        </div>
+      </header>
+
+      <!-- Thanh Điều Khiển Nổi Tự Ẩn (Auto-Hide HUD) -->
+      <div id="lfs-hud" class="lfs-hud" role="toolbar" aria-label="Điều khiển lịch tờ toàn màn hình">
+        <button type="button" id="lfs-prev-btn" class="lfs-hud-btn" title="Ngày hôm trước (←)" aria-label="Ngày hôm trước">&lsaquo;</button>
+        <button type="button" id="lfs-today-btn" class="lfs-hud-btn lfs-hud-text" title="Về hôm nay (T)">Hôm nay</button>
+        <select id="lfs-month-select" class="lfs-hud-select" aria-label="Chọn tháng"></select>
+        <select id="lfs-year-select" class="lfs-hud-select" aria-label="Chọn năm"></select>
+        <button type="button" id="lfs-next-btn" class="lfs-hud-btn" title="Xé tờ sang ngày mai (→)" aria-label="Ngày kế tiếp">&rsaquo;</button>
+        <span class="lfs-hud-sep" aria-hidden="true"></span>
+        <button type="button" id="lfs-sound-btn" class="lfs-hud-btn" title="Bật/tắt tiếng xé giấy" aria-label="Bật tắt âm thanh xé giấy">🔊</button>
+        <button type="button" id="lfs-wake-btn" class="lfs-hud-btn" title="Giữ sáng màn hình khi để bàn" aria-label="Giữ sáng màn hình">☀</button>
+        <button type="button" id="lfs-autostart-btn" class="lfs-hud-btn" title="Mở sẵn chế độ Full khi vào ứng dụng" aria-label="Mở sẵn chế độ Full">📌</button>
+        <button type="button" id="lfs-close-btn" class="lfs-hud-btn lfs-hud-close" title="Thoát chế độ Full (Esc)" aria-label="Thoát chế độ toàn màn hình">✕</button>
+      </div>
+
+      <!-- Thân Tờ Lịch: Lời chúc, Số Dương lịch siêu lớn trên nền tranh Danh Thắng Việt Nam -->
+      <div id="lfs-hero-stage" class="lfs-hero-stage">
+        <div class="lfs-top-meta">
+          <div class="lfs-greeting-wrap">
+            <div id="lfs-greeting" class="lfs-greeting">Chúc Mừng Năm Mới</div>
+          </div>
+          <div class="lfs-brand-seal" aria-label="Tinh Hoa Việt Nam - mk-xd.com">
+            <span class="lfs-seal-top">Tinh Hoa</span>
+            <span class="lfs-seal-main">VIỆT NAM</span>
+            <span class="lfs-seal-sub">mk-xd.com</span>
+          </div>
+        </div>
+
+        <div class="lfs-center-canvas">
+          <div id="lfs-left-ribbon" class="lfs-left-ribbon"></div>
+          <div id="lfs-big-day" class="lfs-big-day">1</div>
+        </div>
+      </div>
+
+      <!-- Chân Tờ Lịch 3 Cột Kinh Điển (Khớp 100% Lịch Bloc Việt Nam) -->
+      <footer class="lfs-footer-3col">
+        <!-- Cột Trái: Năm, Tháng Dương, Tháng Âm (Đ)/(T), 4 dòng Can Chi -->
+        <div class="lfs-col-left">
+          <div id="lfs-year-badge" class="lfs-year-badge">2027</div>
+          <div id="lfs-solar-month" class="lfs-solar-month">THÁNG MỘT</div>
+          <div id="lfs-solar-month-en" class="lfs-solar-month-en">January</div>
+          <div id="lfs-lunar-month" class="lfs-lunar-month">THÁNG MƯỜI MỘT (Đ)</div>
+          <div id="lfs-canchi-list" class="lfs-canchi-list"></div>
+        </div>
+
+        <!-- Cột Giữa: Thứ (VN + EN) & Số Âm Lịch 3D Xanh Ngọc Bích -->
+        <div class="lfs-col-center">
+          <div class="lfs-weekday-bar">
+            <span id="lfs-weekday-vn" class="lfs-weekday-vn">THỨ SÁU</span>
+            <span id="lfs-weekday-en" class="lfs-weekday-en">FRIDAY</span>
+          </div>
+          <div class="lfs-lunar-tag-row">
+            <span class="lfs-al-chip">ÂL</span>
+            <span id="lfs-quality-mini" class="lfs-quality-mini">Hoàng Đạo</span>
+          </div>
+          <div id="lfs-lunar-day-3d" class="lfs-lunar-day-3d">24</div>
+        </div>
+
+        <!-- Cột Phải: Tuần | Ngày thứ, Dải 7 ngày, 2 Tiết khí + giờ, Hành/Trực/28 Tú, Giờ Hoàng Đạo -->
+        <div class="lfs-col-right">
+          <div class="lfs-week-head">
+            <span id="lfs-week-pill" class="lfs-week-pill">TUẦN 01</span>
+            <span id="lfs-doy" class="lfs-doy">001</span>
+          </div>
+          <div id="lfs-week-strip" class="lfs-week-strip"></div>
+          <div id="lfs-solar-terms" class="lfs-solar-terms"></div>
+          <div id="lfs-meta-row" class="lfs-meta-row"></div>
+          <div class="lfs-hd-box">
+            <span class="lfs-hd-label">✦ Giờ Hoàng Đạo:</span>
+            <span id="lfs-hd-hours" class="lfs-hd-hours"></span>
+          </div>
+        </div>
+      </footer>
+
+      <!-- Góc Bóc Giấy 3D (Chạm để xé tờ sang ngày mai) -->
+      <button type="button" id="lfs-peel-corner" class="lfs-peel-corner" title="Chạm góc để bóc tờ lịch sang ngày mai" aria-label="Bóc tờ lịch sang ngày mai">
+        <span class="lfs-peel-fold"></span>
+        <span class="lfs-peel-hint">Bóc tờ ›</span>
+      </button>
+    </div>
+  </section>
 
   <script src="./engine.js"></script>
   <script src="./visuals.js"></script>

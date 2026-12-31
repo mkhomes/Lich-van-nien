@@ -15,7 +15,7 @@ ASSETS_DIR="$ANDROID_DIR/assets"
 KEYSTORE="$ANDROID_DIR/mkxd-release-v2.keystore"
 KEY_ALIAS="mkxd_lvn"
 KEY_PASS="mkxd2027lvn"
-APK_NAME="LichVanNien-MKXD-v1.6.0.apk"
+APK_NAME="LichVanNien-MKXD-v1.7.0.apk"
 
 rm -rf "$BUILD_DIR"
 mkdir -p "$BUILD_DIR/res_flat" "$BUILD_DIR/gen" "$BUILD_DIR/classes" "$BUILD_DIR/dex" "$ASSETS_DIR" "$DIST_DIR"
@@ -32,7 +32,11 @@ css_bundled = open(f'{src_dir}/styles.css', 'r', encoding='utf-8').read().replac
 assert ':root' not in css_bundled, 'Residual :root found'
 
 zodiac_uris = json.load(open(f'{art_dir}/scratch/zodiac_uris.json', 'r', encoding='utf-8'))
-js_parts = [f'window.ZODIAC_DATA_URIS = {json.dumps(zodiac_uris, ensure_ascii=False)};']
+tinhhoa_uris = json.load(open(f'{art_dir}/scratch/tinhhoa_uris.json', 'r', encoding='utf-8'))
+js_parts = [
+    f'window.ZODIAC_DATA_URIS = {json.dumps(zodiac_uris, ensure_ascii=False)};',
+    f'window.TINHHOA_DATA_URIS = {json.dumps(tinhhoa_uris, ensure_ascii=False)};',
+]
 for jf in ['engine.js', 'visuals.js', 'folklore.js', 'vankhan.js', 'tuvi2027_data.js', 'tuvi_trondoi.js', 'tuoi_giadao.js', 'app.js']:
     js_parts.append(f'// === {jf} ===\n' + open(f'{src_dir}/{jf}', 'r', encoding='utf-8').read())
 combined_js = '\n\n'.join(js_parts)

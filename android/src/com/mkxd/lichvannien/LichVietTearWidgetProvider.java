@@ -145,7 +145,7 @@ public class LichVietTearWidgetProvider extends AppWidgetProvider {
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_lich_viet_tear);
 
         try {
-            Bitmap bmp = WidgetRenderer.renderLichVietTearBitmap(s, dayOffset);
+            Bitmap bmp = WidgetRenderer.renderLichVietTearBitmap(context, s, dayOffset);
             views.setImageViewBitmap(R.id.wvt_image, bmp);
         } catch (Throwable ignored) {
         }
