@@ -450,64 +450,85 @@ public final class WidgetRenderer {
     }
 
     // =========================================================================
-    // 4. WIDGET LỊCH TỜ VIỆT FULL TRANG (4x5 / 4x6) — Adaptive ARGB_8888 (< 805 KB)
+    // 4. WIDGET LỊCH TỜ VIỆT FULL TRANG (5x6 / 4x6) & HÌNH NỀN ĐỘNG FULL 100%
     //    "Tinh Hoa Việt Nam" 4-Season Scenic Bloc + Classic 3-Column Footer + 3D Curl
     // =========================================================================
     public static Bitmap renderLichVietTearBitmap(Context ctx, LunarCalc.DaySummary s, int dayOffset) {
-        return renderLichVietTearBitmap(ctx, s, dayOffset, 358, 558);
+        return renderLichVietTearBitmap(ctx, s, dayOffset, 340, 584, true);
     }
 
     public static Bitmap renderLichVietTearBitmap(Context ctx, LunarCalc.DaySummary s, int dayOffset, int targetW, int targetH) {
-        final int W = Math.max(300, Math.min(440, targetW));
-        final int H = Math.max(400, Math.min(680, targetH));
-        final float sc = W / 400f;
+        return renderLichVietTearBitmap(ctx, s, dayOffset, targetW, targetH, true);
+    }
+
+    public static Bitmap renderLichVietTearBitmap(Context ctx, LunarCalc.DaySummary s, int dayOffset, int targetW, int targetH, boolean fullBleed) {
+        final int W = Math.max(280, Math.min(440, targetW));
+        final int H = Math.max(360, Math.min(720, targetH));
         Bitmap bmp = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(bmp);
+        drawTinhHoaPosterOnCanvas(c, ctx, s, dayOffset, W, H, fullBleed, 0f, 0f, true);
+        return bmp;
+    }
 
-        // 1. Stacked Paper Block Layers at Bottom (physical sheets depth)
-        Paint stackPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        Paint stackStroke = new Paint(Paint.ANTI_ALIAS_FLAG);
-        stackStroke.setStyle(Paint.Style.STROKE);
-        stackStroke.setStrokeWidth(1.1f * sc);
-        stackStroke.setColor(Color.parseColor("#CBBBA3"));
+    public static void drawFullScreenWallpaper(Canvas c, Context ctx, LunarCalc.DaySummary s, int W, int H, float topInsetPx, float botInsetPx) {
+        drawTinhHoaPosterOnCanvas(c, ctx, s, 0, W, H, true, topInsetPx, botInsetPx, false);
+    }
 
-        final float khanhH = 48f * sc;
-        RectF sheet3 = new RectF(14f * sc, khanhH + 8f * sc, W - 14f * sc, H - 4f * sc);
-        stackPaint.setColor(Color.parseColor("#E5DAC7"));
-        c.drawRoundRect(sheet3, 16f * sc, 16f * sc, stackPaint);
-        c.drawRoundRect(sheet3, 16f * sc, 16f * sc, stackStroke);
+    private static void drawTinhHoaPosterOnCanvas(
+        Canvas c, Context ctx, LunarCalc.DaySummary s, int dayOffset,
+        int W, int H, boolean fullBleed, float topInsetPx, float botInsetPx, boolean showInteractiveCorners
+    ) {
+        final float sc = W / 400f;
+        final float khanhBarBody = 46f * sc;
+        final float khanhBottom = topInsetPx + khanhBarBody;
 
-        RectF sheet2 = new RectF(10f * sc, khanhH + 5f * sc, W - 10f * sc, H - 8f * sc);
-        stackPaint.setColor(Color.parseColor("#F1E8D8"));
-        c.drawRoundRect(sheet2, 16f * sc, 16f * sc, stackPaint);
-        c.drawRoundRect(sheet2, 16f * sc, 16f * sc, stackStroke);
+        final float pLeft = fullBleed ? 0f : (6f * sc);
+        final float pTop = khanhBottom;
+        final float pRight = fullBleed ? (float) W : (W - 6f * sc);
+        final float pBot = fullBleed ? (float) H : (H - 12f * sc);
+        final float curlSize = showInteractiveCorners ? (38f * sc) : 0f;
 
-        // 2. Top Paper Sheet Path (with Bottom-Right Cutout for 3D Page Curl)
-        final float pLeft = 6f * sc;
-        final float pTop = khanhH + 2f * sc;
-        final float pRight = W - 6f * sc;
-        final float pBot = H - 12f * sc;
-        final float curlSize = 40f * sc;
+        if (!fullBleed) {
+            Paint stackPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            Paint stackStroke = new Paint(Paint.ANTI_ALIAS_FLAG);
+            stackStroke.setStyle(Paint.Style.STROKE);
+            stackStroke.setStrokeWidth(1.1f * sc);
+            stackStroke.setColor(Color.parseColor("#CBBBA3"));
 
-        // Exposed crimson corner underneath the curled page
-        Path underCorner = new Path();
-        underCorner.moveTo(pRight - curlSize, pBot);
-        underCorner.lineTo(pRight, pBot - curlSize);
-        underCorner.lineTo(pRight, pBot - 12f * sc);
-        underCorner.quadTo(pRight, pBot, pRight - 12f * sc, pBot);
-        underCorner.close();
-        Paint underPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        underPaint.setShader(new LinearGradient(pRight - curlSize, pBot - curlSize, pRight, pBot,
-            Color.parseColor("#C92A2A"), Color.parseColor("#8E1519"), Shader.TileMode.CLAMP));
-        c.drawPath(underCorner, underPaint);
+            RectF sheet3 = new RectF(14f * sc, khanhBottom + 6f * sc, W - 14f * sc, H - 4f * sc);
+            stackPaint.setColor(Color.parseColor("#E5DAC7"));
+            c.drawRoundRect(sheet3, 16f * sc, 16f * sc, stackPaint);
+            c.drawRoundRect(sheet3, 16f * sc, 16f * sc, stackStroke);
+
+            RectF sheet2 = new RectF(10f * sc, khanhBottom + 3f * sc, W - 10f * sc, H - 8f * sc);
+            stackPaint.setColor(Color.parseColor("#F1E8D8"));
+            c.drawRoundRect(sheet2, 16f * sc, 16f * sc, stackPaint);
+            c.drawRoundRect(sheet2, 16f * sc, 16f * sc, stackStroke);
+        }
+
+        // Exposed crimson triangle underneath the 3D curled corner (widget only)
+        if (showInteractiveCorners && curlSize > 0f) {
+            Path underCorner = new Path();
+            underCorner.moveTo(pRight - curlSize, pBot);
+            underCorner.lineTo(pRight, pBot - curlSize);
+            underCorner.lineTo(pRight, pBot);
+            underCorner.close();
+            Paint underPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            underPaint.setShader(new LinearGradient(pRight - curlSize, pBot - curlSize, pRight, pBot,
+                Color.parseColor("#C92A2A"), Color.parseColor("#8E1519"), Shader.TileMode.CLAMP));
+            c.drawPath(underCorner, underPaint);
+        }
 
         Path paperPath = new Path();
         paperPath.moveTo(pLeft, pTop);
         paperPath.lineTo(pRight, pTop);
-        paperPath.lineTo(pRight, pBot - curlSize);
-        paperPath.lineTo(pRight - curlSize, pBot);
-        paperPath.lineTo(pLeft + 14f * sc, pBot);
-        paperPath.quadTo(pLeft, pBot, pLeft, pBot - 14f * sc);
+        if (showInteractiveCorners && curlSize > 0f) {
+            paperPath.lineTo(pRight, pBot - curlSize);
+            paperPath.lineTo(pRight - curlSize, pBot);
+        } else {
+            paperPath.lineTo(pRight, pBot);
+        }
+        paperPath.lineTo(pLeft, pBot);
         paperPath.close();
 
         boolean isSolarNY = (s.solarMonth == 1 && s.solarDay == 1);
@@ -522,8 +543,8 @@ public final class WidgetRenderer {
         paperPaint.setColor(fallbackBg);
         c.drawPath(paperPath, paperPaint);
 
-        final float footerH = 148f * sc;
-        final float footTop = pBot - footerH;
+        final float footerContentH = (showInteractiveCorners ? 142f : 132f) * sc;
+        final float footTop = pBot - botInsetPx - footerContentH;
 
         c.save();
         c.clipPath(paperPath);
@@ -539,7 +560,7 @@ public final class WidgetRenderer {
                 if (bgBmp != null) {
                     Paint imgPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
                     Rect srcR = new Rect(0, 0, bgBmp.getWidth(), bgBmp.getHeight());
-                    RectF dstR = new RectF(pLeft, pTop, pRight, pBot);
+                    RectF dstR = new RectF(pLeft, pTop, pRight, pBot - botInsetPx);
                     c.drawBitmap(bgBmp, srcR, dstR, imgPaint);
                     bgBmp.recycle();
                 }
@@ -547,13 +568,13 @@ public final class WidgetRenderer {
             }
         }
 
-        // Translucent ivory wash on bottom footer band for razor-sharp 3-column text
+        // Translucent ivory wash on bottom footer band (extends seamlessly through botInsetPx)
         Paint footWash = new Paint(Paint.ANTI_ALIAS_FLAG);
         int footRgb = "summer".equals(artSeason) ? Color.rgb(243, 251, 249)
             : ("winter".equals(artSeason) ? Color.rgb(244, 248, 252) : Color.rgb(253, 246, 234));
         footWash.setShader(new LinearGradient(0, footTop, 0, pBot,
-            Color.argb(222, Color.red(footRgb), Color.green(footRgb), Color.blue(footRgb)),
-            Color.argb(253, Color.red(footRgb), Color.green(footRgb), Color.blue(footRgb)),
+            Color.argb(226, Color.red(footRgb), Color.green(footRgb), Color.blue(footRgb)),
+            Color.argb(254, Color.red(footRgb), Color.green(footRgb), Color.blue(footRgb)),
             Shader.TileMode.CLAMP));
         c.drawRect(pLeft, footTop, pRight, pBot, footWash);
 
@@ -563,29 +584,22 @@ public final class WidgetRenderer {
         c.drawLine(pLeft, footTop, pRight, footTop, footLine);
         c.restore();
 
-        Paint paperBorder = new Paint(Paint.ANTI_ALIAS_FLAG);
-        paperBorder.setStyle(Paint.Style.STROKE);
-        paperBorder.setStrokeWidth(1.4f * sc);
-        paperBorder.setColor(Color.parseColor("#D9C5A3"));
-        c.drawPath(paperPath, paperBorder);
-
-        // 3. Top Crimson Khánh Bar ("AN KHANG ❀ THỊNH VƯỢNG")
-        RectF khanh = new RectF(pLeft, 4f * sc, pRight, pTop + 2f * sc);
+        // 3. Top Crimson Khánh Bar ("AN KHANG ❀ THỊNH VƯỢNG", fills seamlessly into topInsetPx)
+        RectF khanh = new RectF(pLeft, 0f, pRight, khanhBottom);
         Paint khanhPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        khanhPaint.setShader(new LinearGradient(0, khanh.top, 0, khanh.bottom,
+        khanhPaint.setShader(new LinearGradient(0, 0, 0, khanhBottom,
             Color.parseColor("#D2232A"), Color.parseColor("#921016"), Shader.TileMode.CLAMP));
-        Path khanhPath = new Path();
-        float kR = 16f * sc;
-        khanhPath.addRoundRect(khanh, new float[]{kR, kR, kR, kR, 0, 0, 0, 0}, Path.Direction.CW);
-        c.drawPath(khanhPath, khanhPaint);
+        c.drawRect(khanh, khanhPaint);
 
         Paint goldBar = new Paint(Paint.ANTI_ALIAS_FLAG);
         goldBar.setColor(Color.parseColor("#EAB95C"));
-        c.drawRect(pLeft, pTop, pRight, pTop + 2.5f * sc, goldBar);
+        c.drawRect(pLeft, khanhBottom - 2.2f * sc, pRight, khanhBottom + 0.5f * sc, goldBar);
 
-        RectF pillR = new RectF(52f * sc, 11f * sc, W - 52f * sc, 41f * sc);
+        float pillTop = topInsetPx + 8f * sc;
+        float pillBot = topInsetPx + 37f * sc;
+        RectF pillR = new RectF(50f * sc, pillTop, W - 50f * sc, pillBot);
         Paint pillBg = new Paint(Paint.ANTI_ALIAS_FLAG);
-        pillBg.setShader(new LinearGradient(0, pillR.top, 0, pillR.bottom,
+        pillBg.setShader(new LinearGradient(0, pillTop, 0, pillBot,
             Color.parseColor("#7E0E14"), Color.parseColor("#58080C"), Shader.TileMode.CLAMP));
         c.drawRoundRect(pillR, 15f * sc, 15f * sc, pillBg);
 
@@ -595,8 +609,9 @@ public final class WidgetRenderer {
         pillStroke.setColor(Color.parseColor("#F5CF72"));
         c.drawRoundRect(pillR, 15f * sc, 15f * sc, pillStroke);
 
-        drawGoldenRivet(c, 24f * sc, 26f * sc, 4.8f * sc);
-        drawGoldenRivet(c, W - 24f * sc, 26f * sc, 4.8f * sc);
+        float rivetY = (pillTop + pillBot) * 0.5f;
+        drawGoldenRivet(c, 22f * sc, rivetY, 4.6f * sc);
+        drawGoldenRivet(c, W - 22f * sc, rivetY, 4.6f * sc);
 
         String mottoStr = "AN KHANG  ❀  THỊNH VƯỢNG";
         if (!isSolarNY && !isLunarTet) {
@@ -607,10 +622,10 @@ public final class WidgetRenderer {
         Paint mottoPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
         mottoPaint.setTextAlign(Paint.Align.CENTER);
         mottoPaint.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
-        mottoPaint.setTextSize(13f * sc);
+        mottoPaint.setTextSize(12.8f * sc);
         mottoPaint.setLetterSpacing(0.08f);
         mottoPaint.setColor(Color.parseColor("#FFE496"));
-        c.drawText(mottoStr, W / 2f, 30.8f * sc, mottoPaint);
+        c.drawText(mottoStr, W / 2f, rivetY + 4.5f * sc, mottoPaint);
 
         if (dayOffset != 0) {
             Paint backPill = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -640,7 +655,7 @@ public final class WidgetRenderer {
         float grY = pTop + ((dayOffset != 0) ? 39f : 31f) * sc;
         c.drawText(ellipsize(greetStr, grPaint, 210f * sc), W / 2f - 4f * sc, grY, grPaint);
 
-        RectF sealR = new RectF(W - 86f * sc, pTop + 8f * sc, W - 14f * sc, pTop + 42f * sc);
+        RectF sealR = new RectF(W - 84f * sc, pTop + 8f * sc, W - 10f * sc, pTop + 42f * sc);
         Paint sealBg = new Paint(Paint.ANTI_ALIAS_FLAG);
         sealBg.setColor(Color.argb(225, 255, 251, 242));
         c.drawRoundRect(sealR, 8f * sc, 8f * sc, sealBg);
@@ -663,10 +678,10 @@ public final class WidgetRenderer {
         sealT.setColor(Color.parseColor("#8B6534"));
         c.drawText("mk-xd.com", sealR.centerX(), sealR.top + 29.5f * sc, sealT);
 
-        // 5. Giant Bold Solar Day Number in Open Upper Sky + Below-Numeral Quote/Holiday Pill (0% overlap!)
+        // 5. Giant Bold Solar Day Number in Open Upper Sky + Below-Numeral Quote/Holiday Pill
         float heroSpan = footTop - (pTop + 42f * sc);
-        float numSize = Math.min(144f * sc, heroSpan * 0.44f);
-        float numBaseline = pTop + 46f * sc + numSize * 0.94f;
+        float numSize = Math.min(148f * sc, heroSpan * 0.43f);
+        float numBaseline = pTop + 48f * sc + numSize * 0.94f;
         String dayStr = String.valueOf(s.solarDay);
 
         Paint numHalo = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
@@ -685,16 +700,15 @@ public final class WidgetRenderer {
         numPaint.setColor(s.isFestive ? Color.parseColor("#DC2028") : Color.parseColor("#0F6F78"));
         c.drawText(dayStr, W / 2f, numBaseline, numPaint);
 
-        // Centered Holiday Pill or Daily Quote cleanly BELOW the giant numeral (never overlaps 2-digit numbers!)
         float subY = numBaseline + 12f * sc;
         if (s.holidayName != null && !s.holidayName.isEmpty()) {
             Paint holP = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
             holP.setTextAlign(Paint.Align.CENTER);
             holP.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
             holP.setTextSize(10.5f * sc);
-            String holTxt = "✦ " + ellipsize(s.holidayName.toUpperCase(VN), holP, W - 70f * sc) + " ✦";
+            String holTxt = "✦ " + ellipsize(s.holidayName.toUpperCase(VN), holP, W - 64f * sc) + " ✦";
             float hw = holP.measureText(holTxt) + 22f * sc;
-            RectF hRect = new RectF(W / 2f - hw / 2f, subY, W / 2f + hw / 2f, subY + 21f * sc);
+            RectF hRect = new RectF(W / 2f - hw / 2f, subY, W / 2f + hw / 2f, subY + 22f * sc);
             Paint hBg = new Paint(Paint.ANTI_ALIAS_FLAG);
             hBg.setColor(Color.argb(232, 255, 246, 240));
             c.drawRoundRect(hRect, 11f * sc, 11f * sc, hBg);
@@ -704,29 +718,30 @@ public final class WidgetRenderer {
             hSt.setColor(Color.argb(130, 204, 30, 39));
             c.drawRoundRect(hRect, 11f * sc, 11f * sc, hSt);
             holP.setColor(Color.parseColor("#B51F29"));
-            c.drawText(holTxt, W / 2f, hRect.top + 14.5f * sc, holP);
+            c.drawText(holTxt, W / 2f, hRect.top + 14.8f * sc, holP);
         } else if (s.quote != null && !s.quote.isEmpty()) {
             Paint qP = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
             qP.setTextAlign(Paint.Align.CENTER);
             qP.setTypeface(Typeface.create(Typeface.SERIF, Typeface.ITALIC));
-            qP.setTextSize(11.2f * sc);
+            qP.setTextSize(11.4f * sc);
             qP.setColor(Color.parseColor("#4F3B2A"));
-            String qTxt = ellipsize("“" + s.quote + "”", qP, W - 64f * sc);
+            String qTxt = ellipsize("“" + s.quote + "”", qP, W - 56f * sc);
             float qw = qP.measureText(qTxt) + 22f * sc;
-            RectF qRect = new RectF(W / 2f - qw / 2f, subY, W / 2f + qw / 2f, subY + 21f * sc);
+            RectF qRect = new RectF(W / 2f - qw / 2f, subY, W / 2f + qw / 2f, subY + 22f * sc);
             Paint qBg = new Paint(Paint.ANTI_ALIAS_FLAG);
-            qBg.setColor(Color.argb(215, 255, 252, 246));
+            qBg.setColor(Color.argb(218, 255, 252, 246));
             c.drawRoundRect(qRect, 11f * sc, 11f * sc, qBg);
             Paint qSt = new Paint(Paint.ANTI_ALIAS_FLAG);
             qSt.setStyle(Paint.Style.STROKE);
             qSt.setStrokeWidth(1.0f * sc);
             qSt.setColor(Color.argb(95, 212, 150, 56));
             c.drawRoundRect(qRect, 11f * sc, 11f * sc, qSt);
-            c.drawText(qTxt, W / 2f, qRect.top + 14.5f * sc, qP);
+            c.drawText(qTxt, W / 2f, qRect.top + 14.8f * sc, qP);
         }
 
-        // 6. CLASSIC 3-COLUMN VIETNAMESE BLOC FOOTER (anchored cleanly at footTop .. pBot)
+        // 6. CLASSIC 3-COLUMN VIETNAMESE BLOC FOOTER
         final float fy = footTop;
+        final float footEnd = pBot - botInsetPx;
         final float col1End = 132f * sc;
         final float col2End = 242f * sc;
 
@@ -734,44 +749,44 @@ public final class WidgetRenderer {
         divDash.setColor(Color.argb(75, 182, 134, 72));
         divDash.setStrokeWidth(1f * sc);
         divDash.setPathEffect(new DashPathEffect(new float[]{4f * sc, 3f * sc}, 0));
-        c.drawLine(col1End, fy + 8f * sc, col1End, pBot - 20f * sc, divDash);
-        c.drawLine(col2End, fy + 8f * sc, col2End, pBot - 20f * sc, divDash);
+        c.drawLine(col1End, fy + 8f * sc, col1End, footEnd - 16f * sc, divDash);
+        c.drawLine(col2End, fy + 8f * sc, col2End, footEnd - 16f * sc, divDash);
 
         // --- Column 1 (Left) ---
-        float c1x = 14f * sc;
+        float c1x = 12f * sc;
         Paint yrP = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
         yrP.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
         yrP.setTextSize(22f * sc);
         yrP.setShader(new LinearGradient(0, fy + 6f * sc, 0, fy + 30f * sc,
             Color.parseColor("#DF3B2C"), Color.parseColor("#C6841C"), Shader.TileMode.CLAMP));
-        c.drawText(String.valueOf(s.solarYear), c1x, fy + 26f * sc, yrP);
+        c.drawText(String.valueOf(s.solarYear), c1x, fy + 25f * sc, yrP);
 
         Paint smP = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
         smP.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
         smP.setTextSize(10.6f * sc);
         smP.setColor(Color.parseColor("#C81E27"));
-        c.drawText(s.solarMonthUpper != null ? s.solarMonthUpper : ("THÁNG " + s.solarMonth), c1x, fy + 40f * sc, smP);
+        c.drawText(s.solarMonthUpper != null ? s.solarMonthUpper : ("THÁNG " + s.solarMonth), c1x, fy + 39f * sc, smP);
 
         Paint enP = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
         enP.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
         enP.setTextSize(9.4f * sc);
         enP.setColor(Color.parseColor("#D07855"));
-        c.drawText(s.englishMonth != null ? s.englishMonth : "", c1x, fy + 52f * sc, enP);
+        c.drawText(s.englishMonth != null ? s.englishMonth : "", c1x, fy + 51f * sc, enP);
 
         Paint lmP = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
         lmP.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
         lmP.setTextSize(8.7f * sc);
         lmP.setColor(Color.parseColor("#0E7A82"));
-        c.drawText(ellipsize(s.lunarMonthUpper != null ? s.lunarMonthUpper : s.lunarMonthName, lmP, 114f * sc), c1x, fy + 66f * sc, lmP);
+        c.drawText(ellipsize(s.lunarMonthUpper != null ? s.lunarMonthUpper : s.lunarMonthName, lmP, 116f * sc), c1x, fy + 65f * sc, lmP);
 
         Paint ccP = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
         ccP.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
         ccP.setTextSize(8.5f * sc);
         ccP.setColor(Color.parseColor("#4B392B"));
-        c.drawText("▪ Tháng " + s.monthCanChi, c1x, fy + 79f * sc, ccP);
-        c.drawText("▪ Ngày " + s.dayCanChi, c1x, fy + 91f * sc, ccP);
-        c.drawText("▪ Giờ " + (s.firstHourCanChi != null ? s.firstHourCanChi : "Tý"), c1x, fy + 103f * sc, ccP);
-        c.drawText("▪ Năm " + s.yearCanChi, c1x, fy + 115f * sc, ccP);
+        c.drawText("▪ Tháng " + s.monthCanChi, c1x, fy + 78f * sc, ccP);
+        c.drawText("▪ Ngày " + s.dayCanChi, c1x, fy + 90f * sc, ccP);
+        c.drawText("▪ Giờ " + (s.firstHourCanChi != null ? s.firstHourCanChi : "Tý"), c1x, fy + 102f * sc, ccP);
+        c.drawText("▪ Năm " + s.yearCanChi, c1x, fy + 114f * sc, ccP);
 
         // --- Column 2 (Center) ---
         float col2Cx = (col1End + col2End) * 0.5f;
@@ -799,22 +814,22 @@ public final class WidgetRenderer {
         int midColor = isLunarFest ? Color.parseColor("#B51A22") : Color.parseColor("#188595");
         int faceColor = isLunarFest ? Color.parseColor("#F04E4E") : Color.parseColor("#4DC5D4");
         l3d.setColor(depthColor);
-        c.drawText(ldStr, col2Cx + 3.2f * sc, fy + 101.2f * sc, l3d);
+        c.drawText(ldStr, col2Cx + 3.2f * sc, fy + 100.2f * sc, l3d);
         l3d.setColor(midColor);
-        c.drawText(ldStr, col2Cx + 1.6f * sc, fy + 99.6f * sc, l3d);
+        c.drawText(ldStr, col2Cx + 1.6f * sc, fy + 98.6f * sc, l3d);
         l3d.setColor(faceColor);
-        c.drawText(ldStr, col2Cx, fy + 98f * sc, l3d);
+        c.drawText(ldStr, col2Cx, fy + 97f * sc, l3d);
 
         Paint stMini = new Paint(Paint.ANTI_ALIAS_FLAG);
         stMini.setTextAlign(Paint.Align.CENTER);
         stMini.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
         stMini.setTextSize(8.5f * sc);
         stMini.setColor("bad".equals(s.status) ? Color.parseColor("#B71F27") : Color.parseColor("#0E7A82"));
-        c.drawText("ÂL • " + s.statusLabel, col2Cx, fy + 115f * sc, stMini);
+        c.drawText("ÂL • " + s.statusLabel, col2Cx, fy + 114f * sc, stMini);
 
         // --- Column 3 (Right) ---
         float c3x = col2End + 6f * sc;
-        float c3Right = pRight - 6f * sc;
+        float c3Right = pRight - 10f * sc;
         float c3W = c3Right - c3x;
 
         Paint wkPill = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -887,52 +902,52 @@ public final class WidgetRenderer {
         hdVal.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
         hdVal.setTextSize(8.0f * sc);
         hdVal.setColor(Color.parseColor("#2F241C"));
-        List<String> hdLines = wrapText(s.hoangDaoHoursCompact, hdVal, c3W - 36f * sc, 2);
+        List<String> hdLines = wrapText(s.hoangDaoHoursCompact, hdVal, c3W - (showInteractiveCorners ? 36f : 4f) * sc, 2);
         for (int i = 0; i < hdLines.size(); i++) {
             c.drawText(hdLines.get(i), c3x, fy + (104.5f + i * 11f) * sc, hdVal);
         }
 
-        // 7. Bottom Strip & 3D Curled Paper Corner
-        Paint navHint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
-        navHint.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
-        navHint.setTextSize(9.5f * sc);
-        navHint.setColor(Color.parseColor("#7C6853"));
-        c.drawText("‹ Trước", c1x, pBot - 8f * sc, navHint);
+        // 7. Interactive Widget Bottom Strip & 3D Curled Paper Corner
+        if (showInteractiveCorners) {
+            Paint navHint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+            navHint.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
+            navHint.setTextSize(9.5f * sc);
+            navHint.setColor(Color.parseColor("#7C6853"));
+            c.drawText("‹ Trước", c1x, pBot - 7f * sc, navHint);
 
-        Paint peelLbl = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
-        peelLbl.setTextAlign(Paint.Align.RIGHT);
-        peelLbl.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
-        peelLbl.setTextSize(9.2f * sc);
-        peelLbl.setColor(Color.parseColor("#B91C1C"));
-        c.drawText("Bóc tờ ›", pRight - curlSize - 5f * sc, pBot - 8f * sc, peelLbl);
+            Paint peelLbl = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+            peelLbl.setTextAlign(Paint.Align.RIGHT);
+            peelLbl.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
+            peelLbl.setTextSize(9.2f * sc);
+            peelLbl.setColor(Color.parseColor("#B91C1C"));
+            c.drawText("Bóc tờ ›", pRight - curlSize - 5f * sc, pBot - 7f * sc, peelLbl);
 
-        Path curlShadow = new Path();
-        curlShadow.moveTo(pRight - curlSize - 4f * sc, pBot);
-        curlShadow.lineTo(pRight - curlSize + 7f * sc, pBot - curlSize + 7f * sc);
-        curlShadow.lineTo(pRight, pBot - curlSize - 4f * sc);
-        curlShadow.close();
-        Paint csPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        csPaint.setColor(Color.argb(45, 70, 48, 22));
-        c.drawPath(curlShadow, csPaint);
+            Path curlShadow = new Path();
+            curlShadow.moveTo(pRight - curlSize - 4f * sc, pBot);
+            curlShadow.lineTo(pRight - curlSize + 7f * sc, pBot - curlSize + 7f * sc);
+            curlShadow.lineTo(pRight, pBot - curlSize - 4f * sc);
+            curlShadow.close();
+            Paint csPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            csPaint.setColor(Color.argb(45, 70, 48, 22));
+            c.drawPath(curlShadow, csPaint);
 
-        Path curlFlap = new Path();
-        curlFlap.moveTo(pRight - curlSize, pBot);
-        curlFlap.quadTo(pRight - curlSize + 5f * sc, pBot - curlSize + 5f * sc, pRight - curlSize + 10f * sc, pBot - curlSize + 10f * sc);
-        curlFlap.lineTo(pRight, pBot - curlSize);
-        curlFlap.close();
+            Path curlFlap = new Path();
+            curlFlap.moveTo(pRight - curlSize, pBot);
+            curlFlap.quadTo(pRight - curlSize + 5f * sc, pBot - curlSize + 5f * sc, pRight - curlSize + 10f * sc, pBot - curlSize + 10f * sc);
+            curlFlap.lineTo(pRight, pBot - curlSize);
+            curlFlap.close();
 
-        Paint flapPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        flapPaint.setShader(new LinearGradient(pRight - curlSize, pBot - curlSize, pRight - 9f * sc, pBot - 9f * sc,
-            Color.parseColor("#FFFFFF"), Color.parseColor("#DFD2BC"), Shader.TileMode.CLAMP));
-        c.drawPath(curlFlap, flapPaint);
+            Paint flapPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            flapPaint.setShader(new LinearGradient(pRight - curlSize, pBot - curlSize, pRight - 9f * sc, pBot - 9f * sc,
+                Color.parseColor("#FFFFFF"), Color.parseColor("#DFD2BC"), Shader.TileMode.CLAMP));
+            c.drawPath(curlFlap, flapPaint);
 
-        Paint flapStroke = new Paint(Paint.ANTI_ALIAS_FLAG);
-        flapStroke.setStyle(Paint.Style.STROKE);
-        flapStroke.setStrokeWidth(1.2f * sc);
-        flapStroke.setColor(Color.parseColor("#C7B497"));
-        c.drawPath(curlFlap, flapStroke);
-
-        return bmp;
+            Paint flapStroke = new Paint(Paint.ANTI_ALIAS_FLAG);
+            flapStroke.setStyle(Paint.Style.STROKE);
+            flapStroke.setStrokeWidth(1.2f * sc);
+            flapStroke.setColor(Color.parseColor("#C7B497"));
+            c.drawPath(curlFlap, flapStroke);
+        }
     }
 
     // =========================================================================

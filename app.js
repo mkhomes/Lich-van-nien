@@ -2997,6 +2997,22 @@
         showFsHud(true);
       });
     }
+    const fsWallpaperBtn = document.getElementById('lfs-wallpaper-btn');
+    const hasAndroidWp = !!(window.AndroidBridge && typeof window.AndroidBridge.openLiveWallpaperPicker === 'function');
+    if (fsWallpaperBtn) {
+      fsWallpaperBtn.hidden = !hasAndroidWp;
+      if (hasAndroidWp) {
+        fsWallpaperBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          try {
+            window.AndroidBridge.openLiveWallpaperPicker();
+          } catch (_) {
+            /* noop */
+          }
+          showFsHud(true);
+        });
+      }
+    }
     if (fsCloseBtn) fsCloseBtn.addEventListener('click', (e) => { e.stopPropagation(); closeFullscreenCalendar(); });
 
     // Clicking a date in the 7-day mini strip inside Full-Screen Footer

@@ -121,18 +121,42 @@ public class LichVietTearWidgetProvider extends AppWidgetProvider {
         );
     }
 
-    static int[] computeAdaptiveBitmapSize(int widthDp, int heightDp) {
-        float aspect = (widthDp >= 80 && heightDp >= 100)
-            ? ((float) heightDp / (float) widthDp)
-            : 1.58f; // default Full-Page 4x5 portrait ratio
-        aspect = Math.max(1.18f, Math.min(2.05f, aspect));
+    static int[] computeAdaptiveBitmapSize(float widthDp, float heightDp) {
+        float aspect = (widthDp >= 80f && heightDp >= 100f)
+            ? (heightDp / widthDp)
+            : 1.72f; // default full-page portrait ratio
+        aspect = Math.max(1.05f, Math.min(2.35f, aspect));
         // Keep ARGB_8888 strictly under 805 KB (200,000 pixels * 4 bytes = 800,000 bytes)
         int w = (int) Math.round(Math.sqrt(200000.0 / aspect));
         int h = (int) Math.round(w * aspect);
         // Ensure even dimensions
-        w = Math.max(300, (w / 2) * 2);
-        h = Math.max(400, (h / 2) * 2);
+        w = Math.max(280, (w / 2) * 2);
+        h = Math.max(360, (h / 2) * 2);
         return new int[]{w, h};
+    }
+
+    private static final class Api31SizeHelper {
+        @SuppressWarnings("deprecation")
+        static float[] extractPortraitSizeDp(Bundle opts) {
+            if (opts == null) return null;
+            try {
+                java.util.ArrayList<android.util.SizeF> sizes =
+                    opts.getParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES);
+                if (sizes != null && !sizes.isEmpty()) {
+                    android.util.SizeF best = sizes.get(0);
+                    for (android.util.SizeF sz : sizes) {
+                        if (sz != null && sz.getHeight() > best.getHeight()) {
+                            best = sz;
+                        }
+                    }
+                    if (best != null && best.getWidth() > 40f && best.getHeight() > 60f) {
+                        return new float[]{best.getWidth(), best.getHeight()};
+                    }
+                }
+            } catch (Throwable ignored) {
+            }
+            return null;
+        }
     }
 
     static void updateWidget(Context context, AppWidgetManager mgr, int widgetId) {
@@ -163,23 +187,32 @@ public class LichVietTearWidgetProvider extends AppWidgetProvider {
         int yy = cal.get(Calendar.YEAR);
         int dow = cal.get(Calendar.DAY_OF_WEEK) - 1;
 
-        int minW = 0;
-        int maxH = 0;
+        float widthDp = 0f;
+        float heightDp = 0f;
         try {
             Bundle opts = mgr.getAppWidgetOptions(widgetId);
             if (opts != null) {
-                minW = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0);
-                maxH = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0);
+                if (Build.VERSION.SDK_INT >= 31) {
+                    float[] exact = Api31SizeHelper.extractPortraitSizeDp(opts);
+                    if (exact != null) {
+                        widthDp = exact[0];
+                        heightDp = exact[1];
+                    }
+                }
+                if (widthDp <= 0f || heightDp <= 0f) {
+                    widthDp = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0);
+                    heightDp = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0);
+                }
             }
         } catch (Throwable ignored) {
         }
-        int[] dims = computeAdaptiveBitmapSize(minW, maxH);
+        int[] dims = computeAdaptiveBitmapSize(widthDp, heightDp);
 
         LunarCalc.DaySummary s = LunarCalc.computeDay(dd, mm, yy, dow, birthYear);
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_lich_viet_tear);
 
         try {
-            Bitmap bmp = WidgetRenderer.renderLichVietTearBitmap(context, s, dayOffset, dims[0], dims[1]);
+            Bitmap bmp = WidgetRenderer.renderLichVietTearBitmap(context, s, dayOffset, dims[0], dims[1], true);
             views.setImageViewBitmap(R.id.wvt_image, bmp);
         } catch (Throwable ignored) {
         }
@@ -190,7 +223,7 @@ public class LichVietTearWidgetProvider extends AppWidgetProvider {
         PendingIntent openPi = PendingIntent.getActivity(
             context, 401, openIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );
-        views.setOnClickPendingIntent(R.id.wvt_root, openPi);
+        views.setOnClickPendingIntent(android.R.id.background, openPi);
 
         // 2. Top khánh click -> reset to Today & refresh
         Intent todayIntent = new Intent(context, LichVietTearWidgetProvider.class);

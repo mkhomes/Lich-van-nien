@@ -1,8 +1,10 @@
 package com.mkxd.lichvannien;
 
 import android.app.Activity;
+import android.app.WallpaperManager;
 import android.content.ClipData;
 import android.content.ClipboardManager;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
@@ -355,6 +357,30 @@ public class MainActivity extends Activity {
         }
     }
 
+    void openLiveWallpaperPicker() {
+        runOnUiThread(() -> {
+            try {
+                Intent intent = new Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER);
+                intent.putExtra(
+                    WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT,
+                    new ComponentName(this, LichBlocWallpaperService.class)
+                );
+                startActivity(intent);
+            } catch (Throwable first) {
+                try {
+                    Intent fallback = new Intent(WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER);
+                    startActivity(fallback);
+                } catch (Throwable second) {
+                    Toast.makeText(
+                        this,
+                        "Vào Cài đặt → Hình nền → Hình nền động → chọn Lịch Bloc Tinh Hoa",
+                        Toast.LENGTH_LONG
+                    ).show();
+                }
+            }
+        });
+    }
+
     private static final class AndroidBridge {
         private final MainActivity activity;
         private final Context ctx;
@@ -368,6 +394,13 @@ public class MainActivity extends Activity {
         public void setFullscreenMode(boolean enabled, boolean keepScreenOn) {
             if (activity != null) {
                 activity.applyFullscreenMode(enabled, keepScreenOn);
+            }
+        }
+
+        @JavascriptInterface
+        public void openLiveWallpaperPicker() {
+            if (activity != null) {
+                activity.openLiveWallpaperPicker();
             }
         }
 
@@ -400,6 +433,7 @@ public class MainActivity extends Activity {
                 LichBlocWidgetProvider.refreshAll(ctx);
                 LichDarkWidgetProvider.refreshAll(ctx);
                 LichVietTearWidgetProvider.refreshAll(ctx);
+                LichBlocWallpaperService.notifyProfileChanged(ctx);
             } catch (Throwable ignored) {
             }
         }

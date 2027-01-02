@@ -1,14 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.mkxd.lichvannien"
-    android:versionCode="11"
-    android:versionName="1.7.1">
+    android:versionCode="12"
+    android:versionName="1.8.0">
 
     <uses-sdk
         android:minSdkVersion="24"
         android:targetSdkVersion="34" />
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-feature
+        android:name="android.software.live_wallpaper"
+        android:required="false" />
 
     <application
         android:label="@string/app_name"
@@ -31,6 +34,20 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Hình Nền Động Lịch Bloc Full 100% Màn Hình (Tiết kiệm pin, tự lật lúc 00:00) -->
+        <service
+            android:name="com.mkxd.lichvannien.LichBlocWallpaperService"
+            android:label="@string/wallpaper_label"
+            android:permission="android.permission.BIND_WALLPAPER"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.wallpaper.WallpaperService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.wallpaper"
+                android:resource="@xml/lich_wallpaper" />
+        </service>
 
         <!-- Widget 1: Lịch Tờ Mini (2x2) -->
         <receiver
@@ -83,7 +100,7 @@
                 android:resource="@xml/widget_lich_dark_info" />
         </receiver>
 
-        <!-- Widget 4: Lịch Tờ Việt Tự Bóc (3x4) -->
+        <!-- Widget 4: Lịch Tờ Việt Full Trang (5x6 / 4x6 không giới hạn kéo giãn) -->
         <receiver
             android:name="com.mkxd.lichvannien.LichVietTearWidgetProvider"
             android:label="@string/widget_tear_label"
