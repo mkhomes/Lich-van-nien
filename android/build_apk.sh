@@ -15,14 +15,14 @@ ASSETS_DIR="$ANDROID_DIR/assets"
 KEYSTORE="$ANDROID_DIR/mkxd-release-v2.keystore"
 KEY_ALIAS="mkxd_lvn"
 KEY_PASS="mkxd2027lvn"
-APK_NAME="LichVanNien-MKXD-v1.8.0.apk"
+APK_NAME="LichVanNien-MKXD-v1.9.0.apk"
 
 rm -rf "$BUILD_DIR"
 mkdir -p "$BUILD_DIR/res_flat" "$BUILD_DIR/gen" "$BUILD_DIR/classes" "$BUILD_DIR/dex" "$ASSETS_DIR" "$DIST_DIR"
 
 echo "[1/7] Re-bundling standalone offline HTML into assets/index.html ..."
 python3 - << 'PYEOF'
-import re, json
+import re, json, os
 
 src_dir = '/home/antigravity/lich-van-nien'
 art_dir = '/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/9338352d-fddb-4959-bc0d-36ac01746457'
@@ -33,11 +33,14 @@ assert ':root' not in css_bundled, 'Residual :root found'
 
 zodiac_uris = json.load(open(f'{art_dir}/scratch/zodiac_uris.json', 'r', encoding='utf-8'))
 tinhhoa_uris = json.load(open(f'{art_dir}/scratch/tinhhoa_uris.json', 'r', encoding='utf-8'))
+hd_path = f'{art_dir}/scratch/tinhhoa_hd_uris.json'
+tinhhoa_hd_uris = json.load(open(hd_path, 'r', encoding='utf-8')) if os.path.exists(hd_path) else tinhhoa_uris
 js_parts = [
     f'window.ZODIAC_DATA_URIS = {json.dumps(zodiac_uris, ensure_ascii=False)};',
     f'window.TINHHOA_DATA_URIS = {json.dumps(tinhhoa_uris, ensure_ascii=False)};',
+    f'window.TINHHOA_HD_DATA_URIS = {json.dumps(tinhhoa_hd_uris, ensure_ascii=False)};',
 ]
-for jf in ['engine.js', 'visuals.js', 'folklore.js', 'vankhan.js', 'tuvi2027_data.js', 'tuvi_trondoi.js', 'tuoi_giadao.js', 'app.js']:
+for jf in ['engine.js', 'visuals.js', 'folklore.js', 'vankhan.js', 'tuvi2027_data.js', 'tuvi_trondoi.js', 'tuoi_giadao.js', 'app.js', 'tv.js']:
     js_parts.append(f'// === {jf} ===\n' + open(f'{src_dir}/{jf}', 'r', encoding='utf-8').read())
 combined_js = '\n\n'.join(js_parts)
 
@@ -51,7 +54,8 @@ script_pat = re.compile(
     r'<script src="\./tuvi2027_data\.js"></script>\s*'
     r'<script src="\./tuvi_trondoi\.js"></script>\s*'
     r'<script src="\./tuoi_giadao\.js"></script>\s*'
-    r'<script src="\./app\.js"></script>', re.S
+    r'<script src="\./app\.js"></script>\s*'
+    r'<script src="\./tv\.js"></script>', re.S
 )
 assert script_pat.search(html), 'Script tags did not match'
 html = script_pat.sub(lambda _: f'<script>\n{combined_js}\n</script>', html, count=1)

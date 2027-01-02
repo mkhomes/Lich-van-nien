@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.mkxd.lichvannien"
-    android:versionCode="12"
-    android:versionName="1.8.0">
+    android:versionCode="13"
+    android:versionName="1.9.0">
 
     <uses-sdk
         android:minSdkVersion="24"
@@ -12,11 +12,18 @@
     <uses-feature
         android:name="android.software.live_wallpaper"
         android:required="false" />
+    <uses-feature
+        android:name="android.software.leanback"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.touchscreen"
+        android:required="false" />
 
     <application
         android:label="@string/app_name"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
+        android:banner="@drawable/tv_banner"
         android:theme="@style/AppTheme"
         android:allowBackup="true"
         android:hardwareAccelerated="true"
@@ -32,8 +39,22 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Trình Bảo Vệ Màn Hình 4K 16:9 cho Android TV / Google TV -->
+        <service
+            android:name="com.mkxd.lichvannien.LichTvDreamService"
+            android:label="@string/tv_dream_label"
+            android:icon="@mipmap/ic_launcher"
+            android:permission="android.permission.BIND_DREAM_SERVICE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.dreams.DreamService" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </service>
 
         <!-- Hình Nền Động Lịch Bloc Full 100% Màn Hình (Tiết kiệm pin, tự lật lúc 00:00) -->
         <service

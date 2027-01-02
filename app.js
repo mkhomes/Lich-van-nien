@@ -371,14 +371,17 @@
     const isFestive = meta.dayOfWeek === 0 || holidays.some(h => h.type === 'tet' || h.type === 'national');
     const isLunarFestive = meta.lunar.day === 1 || meta.lunar.day === 15;
 
-    // 1. Seasonal Tinh Hoa Viet Nam Poster Artwork
+    // 1. Seasonal Tinh Hoa Viet Nam Poster Artwork (HD 864x1152 preferred for 4K TV)
     const artSeason = (isSolarNewYear || isLunarTet) ? 'spring' : season.id;
     poster.dataset.season = artSeason;
-    const uris = window.TINHHOA_DATA_URIS;
+    const uris = window.TINHHOA_HD_DATA_URIS || window.TINHHOA_DATA_URIS;
     if (uris && uris[artSeason]) {
-      poster.style.backgroundImage = `url("${uris[artSeason]}")`;
+      const bgVal = `url("${uris[artSeason]}")`;
+      poster.style.backgroundImage = bgVal;
+      poster.style.setProperty('--lfs-art-url', bgVal);
     } else {
       poster.style.backgroundImage = 'none';
+      poster.style.setProperty('--lfs-art-url', 'none');
     }
 
     // 2. Top Khánh Red Motto
@@ -427,7 +430,12 @@
       ribbonEl.innerHTML = '';
     }
 
-    // 4. Giant Solar Day Numeral
+    // 4. Prominent Day-of-Week on Calendar Sheet + Giant Solar Day Numeral
+    const heroWeekdayEl = document.getElementById('lfs-hero-weekday');
+    if (heroWeekdayEl) {
+      heroWeekdayEl.textContent = `${meta.weekdayUpper} • ${meta.englishWeekday}`;
+      heroWeekdayEl.classList.toggle('is-sunday', isFestive);
+    }
     const bigDayEl = document.getElementById('lfs-big-day');
     bigDayEl.textContent = String(day);
     bigDayEl.classList.toggle('is-festive', isFestive);
@@ -478,6 +486,53 @@
     document.getElementById('lfs-hd-hours').textContent =
       meta.gioHoangDao.map(g => E.CHI[g.chi]).join(' • ');
 
+    // 7b. 4K TV 16:9 Side Panel (Profile + Score + 4 Lucky Factors + Next Holiday)
+    try {
+      const ins = E.getDailyPersonalInsights(day, month, year, profileYear, p.gender, new Date());
+      const tvProf = document.getElementById('lfs-tv-profile-pill');
+      const tvScore = document.getElementById('lfs-tv-score-pill');
+      const tvHour = document.getElementById('lfs-tv-hour-cc');
+      const tvLucky = document.getElementById('lfs-tv-lucky-grid');
+      const tvEv = document.getElementById('lfs-tv-event-line');
+      if (tvProf) {
+        const yCC = E.getYearCanChi(profileYear);
+        const pName = p.name || 'Gia chủ';
+        tvProf.textContent = pName.includes(yCC.name)
+          ? `${pName} • ${profileYear}`
+          : `${pName} • ${yCC.name} (${profileYear})`;
+      }
+      if (tvScore) {
+        const pct = typeof ins.score === 'number' ? ` (${ins.score}%)` : '';
+        tvScore.textContent = `${evalInfo.label || (evalInfo.isHoangDao ? 'Hoàng Đạo' : 'Bình Hòa')}${pct}`;
+      }
+      if (tvHour && ins.currentHourCC) {
+        tvHour.textContent = `Giờ ${ins.currentHourCC.name} • ${evalInfo.isHoangDao ? 'Ngày Hoàng Đạo' : 'Ngày ' + evalInfo.tietKhi}`;
+      }
+      if (tvLucky && ins.luckyColor && ins.luckyGem && ins.departureDir) {
+        tvLucky.innerHTML = `
+          <div class="lfs-tv-lucky-item"><span class="lfs-tv-lucky-k">Màu hợp</span><span class="lfs-tv-lucky-v">${escapeHTML(ins.luckyColor.name)}</span></div>
+          <div class="lfs-tv-lucky-item"><span class="lfs-tv-lucky-k">Trang sức</span><span class="lfs-tv-lucky-v">${escapeHTML(ins.luckyGem.name)}</span></div>
+          <div class="lfs-tv-lucky-item"><span class="lfs-tv-lucky-k">Số may</span><span class="lfs-tv-lucky-v">${ins.luckyNumber}</span></div>
+          <div class="lfs-tv-lucky-item"><span class="lfs-tv-lucky-k">Xuất hành</span><span class="lfs-tv-lucky-v">${escapeHTML(ins.departureDir.short)}</span></div>
+        `;
+      }
+      if (tvEv) {
+        if (holidays.length > 0) {
+          tvEv.textContent = `✦ Hôm nay: ${holidays[0].name}`;
+        } else {
+          const upcoming = E.getUpcomingHolidays(day, month, year, 60);
+          const nextMajor = upcoming.find(h => h.daysLeft > 0);
+          if (nextMajor) {
+            tvEv.textContent = `✦ Sắp tới: ${nextMajor.name} — còn ${nextMajor.daysLeft} ngày (${String(nextMajor.solar.day).padStart(2, '0')}/${String(nextMajor.solar.month).padStart(2, '0')})`;
+          } else {
+            tvEv.textContent = `✦ Tiết ${evalInfo.tietKhi} • Trực ${meta.truc.name} • ${meta.tu28.name}`;
+          }
+        }
+      }
+    } catch (_) {
+      /* noop */
+    }
+
     // 8. Sync HUD controls
     const mSel = document.getElementById('lfs-month-select');
     const ySel = document.getElementById('lfs-year-select');
@@ -510,6 +565,9 @@
     showFsHud(true);
     notifyAndroidFullscreen(true, fsKeepScreenOn);
     if (fsKeepScreenOn) syncWebWakeLock(true);
+    if (typeof window.__LVN_TV_ON_FS_CHANGE === 'function') {
+      window.__LVN_TV_ON_FS_CHANGE(true);
+    }
   }
 
   function closeFullscreenCalendar() {
@@ -521,6 +579,9 @@
     if (fsHudTimer) clearTimeout(fsHudTimer);
     notifyAndroidFullscreen(false, false);
     syncWebWakeLock(false);
+    if (typeof window.__LVN_TV_ON_FS_CHANGE === 'function') {
+      window.__LVN_TV_ON_FS_CHANGE(false);
+    }
   }
 
   function stepDay(deltaDays) {
@@ -3101,6 +3162,40 @@
         syncWebWakeLock(true);
       }
     });
+
+    // Expose clean controller hooks for tv.js (4K TV Remote D-Pad, 1Hz Clock & Auto-Flip)
+    window.__LVN_TV_HOOKS = {
+      isFullscreenOpen: () => isFullscreenCalendar,
+      openFullscreen: () => openFullscreenCalendar(),
+      closeFullscreen: () => closeFullscreenCalendar(),
+      stepDay: (delta) => stepDay(delta),
+      jumpToday: () => { if (fsTodayBtn) fsTodayBtn.click(); },
+      showFsHud: (autoHide) => showFsHud(autoHide),
+      hideFsHud: () => {
+        const hudEl = document.getElementById('lfs-hud');
+        if (hudEl) hudEl.classList.add('is-hidden');
+      },
+      isFsHudVisible: () => {
+        const hudEl = document.getElementById('lfs-hud');
+        return !!(hudEl && !hudEl.classList.contains('is-hidden'));
+      },
+      switchTab: (tabName) => {
+        const btn = document.querySelector(`.main-tab-btn[data-tab="${tabName}"]`);
+        if (btn) btn.click();
+      },
+      refreshLiveHour: () => {
+        const tvHour = document.getElementById('lfs-tv-hour-cc');
+        if (!tvHour) return;
+        const p = getActiveProfile();
+        const { day, month, year } = state.selectedDate;
+        const ly = getProfileLunarYear(p);
+        const ev = E.evaluateDayForProfile(day, month, year, ly);
+        const ins = E.getDailyPersonalInsights(day, month, year, ly, p.gender, new Date());
+        if (ins && ins.currentHourCC) {
+          tvHour.textContent = `Giờ ${ins.currentHourCC.name} • ${ev.isHoangDao ? 'Ngày Hoàng Đạo' : 'Ngày ' + ev.tietKhi}`;
+        }
+      }
+    };
 
     renderAll();
 

@@ -678,10 +678,31 @@ public final class WidgetRenderer {
         sealT.setColor(Color.parseColor("#8B6534"));
         c.drawText("mk-xd.com", sealR.centerX(), sealR.top + 29.5f * sc, sealT);
 
-        // 5. Giant Bold Solar Day Number in Open Upper Sky + Below-Numeral Quote/Holiday Pill
-        float heroSpan = footTop - (pTop + 42f * sc);
-        float numSize = Math.min(148f * sc, heroSpan * 0.43f);
-        float numBaseline = pTop + 48f * sc + numSize * 0.94f;
+        // 5. Prominent Weekday Pill on Sheet + Giant Bold Solar Day Number in Open Upper Sky
+        String heroWdStr = s.weekdayUpper + " • " + s.englishWeekday;
+        Paint wdPillTxt = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+        wdPillTxt.setTextAlign(Paint.Align.CENTER);
+        wdPillTxt.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
+        wdPillTxt.setTextSize(10.8f * sc);
+        wdPillTxt.setLetterSpacing(0.06f);
+        float wdW = Math.min(W - 60f * sc, wdPillTxt.measureText(heroWdStr) + 22f * sc);
+        float wdTop = grY + 8f * sc;
+        float wdBot = wdTop + 20f * sc;
+        RectF wdRect = new RectF(W / 2f - wdW / 2f, wdTop, W / 2f + wdW / 2f, wdBot);
+        Paint wdBg = new Paint(Paint.ANTI_ALIAS_FLAG);
+        wdBg.setColor(s.isFestive ? Color.argb(232, 184, 24, 32) : Color.argb(226, 255, 250, 240));
+        c.drawRoundRect(wdRect, 10f * sc, 10f * sc, wdBg);
+        Paint wdSt = new Paint(Paint.ANTI_ALIAS_FLAG);
+        wdSt.setStyle(Paint.Style.STROKE);
+        wdSt.setStrokeWidth(1.1f * sc);
+        wdSt.setColor(s.isFestive ? Color.parseColor("#F3C868") : Color.argb(145, 196, 134, 42));
+        c.drawRoundRect(wdRect, 10f * sc, 10f * sc, wdSt);
+        wdPillTxt.setColor(s.isFestive ? Color.parseColor("#FFEBAE") : Color.parseColor("#0E6B78"));
+        c.drawText(heroWdStr, W / 2f, wdRect.centerY() + 3.8f * sc, wdPillTxt);
+
+        float heroSpan = footTop - (wdBot + 6f * sc);
+        float numSize = Math.min(138f * sc, heroSpan * 0.44f);
+        float numBaseline = wdBot + 6f * sc + numSize * 0.92f;
         String dayStr = String.valueOf(s.solarDay);
 
         Paint numHalo = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
@@ -1145,6 +1166,321 @@ public final class WidgetRenderer {
             float y2 = cy + (float) (Math.sin(a) * r);
             c.drawLine(cx, cy, x2, y2, p);
         }
+    }
+
+    /**
+     * Native 4K 16:9 Wall Calendar renderer for Android TV DreamService (Screensaver).
+     * 54% Left Wing: HD 4-Season Tinh Hoa artwork + Prominent Thứ + Giant Solar Numeral + Quote.
+     * 46% Right Wing: Crimson-Gold Clock + Lunar Day 3D + 4 Can-Chi + Hành/Trực/28 Tú + Giờ Hoàng Đạo.
+     */
+    public static void drawTv4kLandscape(
+        Canvas c, Context ctx, LunarCalc.DaySummary s, int W, int H, String clockStr, int shiftX, int shiftY
+    ) {
+        if (W <= 0 || H <= 0 || s == null) return;
+        final float sc = H / 1080f;
+
+        boolean isSolarNY = (s.solarMonth == 1 && s.solarDay == 1);
+        boolean isLunarTet = (s.lunarLeap == 0 && s.lunarMonth == 1 && s.lunarDay >= 1 && s.lunarDay <= 5);
+        String artSeason = (isSolarNY || isLunarTet) ? "spring" : s.seasonId;
+
+        int leftBgColor = Color.parseColor("#FDF2E0");
+        if ("summer".equals(artSeason)) leftBgColor = Color.parseColor("#EEF9F6");
+        else if ("winter".equals(artSeason)) leftBgColor = Color.parseColor("#EFF5FA");
+
+        Paint bgP = new Paint(Paint.ANTI_ALIAS_FLAG);
+        bgP.setColor(leftBgColor);
+        c.drawRect(0, 0, W, H, bgP);
+
+        c.save();
+        c.translate(shiftX * sc, shiftY * sc);
+
+        // Top Crimson Khánh Bar spanning full 16:9 width
+        final float khanhH = 74f * sc;
+        Paint khanhP = new Paint(Paint.ANTI_ALIAS_FLAG);
+        khanhP.setShader(new LinearGradient(0, 0, 0, khanhH,
+            Color.parseColor("#D2232A"), Color.parseColor("#8F0F15"), Shader.TileMode.CLAMP));
+        c.drawRect(-30f * sc, -30f * sc, W + 30f * sc, khanhH, khanhP);
+
+        Paint goldLine = new Paint(Paint.ANTI_ALIAS_FLAG);
+        goldLine.setColor(Color.parseColor("#EAB95C"));
+        c.drawRect(-30f * sc, khanhH - 3f * sc, W + 30f * sc, khanhH + 1f * sc, goldLine);
+
+        RectF kPill = new RectF(W * 0.5f - 280f * sc, 12f * sc, W * 0.5f + 280f * sc, khanhH - 12f * sc);
+        Paint kPillBg = new Paint(Paint.ANTI_ALIAS_FLAG);
+        kPillBg.setShader(new LinearGradient(0, kPill.top, 0, kPill.bottom,
+            Color.parseColor("#7E0E14"), Color.parseColor("#58080C"), Shader.TileMode.CLAMP));
+        c.drawRoundRect(kPill, 26f * sc, 26f * sc, kPillBg);
+        Paint kPillSt = new Paint(Paint.ANTI_ALIAS_FLAG);
+        kPillSt.setStyle(Paint.Style.STROKE);
+        kPillSt.setStrokeWidth(2f * sc);
+        kPillSt.setColor(Color.parseColor("#F5CF72"));
+        c.drawRoundRect(kPill, 26f * sc, 26f * sc, kPillSt);
+
+        String mottoStr = "AN KHANG  ❀  THỊNH VƯỢNG";
+        if (!isSolarNY && !isLunarTet) {
+            if ("summer".equals(s.seasonId)) mottoStr = "VẠN SỰ  ❀  NHƯ Ý";
+            else if ("autumn".equals(s.seasonId)) mottoStr = "PHÚC LỘC  ❀  THỌ TOÀN";
+            else if ("winter".equals(s.seasonId)) mottoStr = "BÌNH AN  ❀  CÁT TƯỜNG";
+        }
+        Paint mottoP = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+        mottoP.setTextAlign(Paint.Align.CENTER);
+        mottoP.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
+        mottoP.setTextSize(24f * sc);
+        mottoP.setLetterSpacing(0.10f);
+        mottoP.setColor(Color.parseColor("#FFE496"));
+        c.drawText(mottoStr, W * 0.5f, kPill.centerY() + 8.5f * sc, mottoP);
+
+        final float splitX = W * 0.54f;
+        final float bodyTop = khanhH;
+        final float bodyH = H - khanhH;
+
+        // LEFT WING (54%): HD Artwork + Greeting + Prominent Thứ Pill + Giant Solar Day + Quote
+        c.save();
+        c.clipRect(0, bodyTop, splitX, H);
+        if (ctx != null) {
+            try {
+                int resId = R.drawable.bg_tinhhoa_tv_spring;
+                if ("summer".equals(artSeason)) resId = R.drawable.bg_tinhhoa_tv_summer;
+                else if ("autumn".equals(artSeason)) resId = R.drawable.bg_tinhhoa_tv_autumn;
+                else if ("winter".equals(artSeason)) resId = R.drawable.bg_tinhhoa_tv_winter;
+                BitmapFactory.Options opts = new BitmapFactory.Options();
+                opts.inPreferredConfig = Bitmap.Config.ARGB_8888;
+                Bitmap bgBmp = BitmapFactory.decodeResource(ctx.getResources(), resId, opts);
+                if (bgBmp != null) {
+                    // Cover-crop anchored at bottom so landmarks sit gracefully
+                    float bw = bgBmp.getWidth();
+                    float bh = bgBmp.getHeight();
+                    float scale = Math.max(splitX / bw, bodyH / bh);
+                    float dw = bw * scale;
+                    float dh = bh * scale;
+                    float dx = (splitX - dw) * 0.5f;
+                    float dy = H - dh;
+                    Paint imgP = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+                    c.drawBitmap(bgBmp, new Rect(0, 0, bgBmp.getWidth(), bgBmp.getHeight()),
+                        new RectF(dx, dy, dx + dw, dy + dh), imgP);
+                    bgBmp.recycle();
+                }
+            } catch (Throwable ignored) {
+            }
+        }
+
+        final float leftCx = splitX * 0.5f;
+        String greetStr = (isSolarNY || isLunarTet) ? "Chúc Mừng Năm Mới"
+            : (s.holidayName != null ? s.holidayName
+            : ("spring".equals(s.seasonId) ? "Xuân An Khang"
+            : ("summer".equals(s.seasonId) ? "Hạ Sang Bình An"
+            : ("autumn".equals(s.seasonId) ? "Thu Về Phú Quý" : "Đông Ấm An Yên"))));
+        Paint grP = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+        grP.setTextAlign(Paint.Align.CENTER);
+        grP.setTypeface(Typeface.create(Typeface.SERIF, Typeface.BOLD_ITALIC));
+        grP.setTextSize(38f * sc);
+        grP.setColor(Color.parseColor("#B51F29"));
+        c.drawText(ellipsize(greetStr, grP, splitX - 160f * sc), leftCx, bodyTop + 66f * sc, grP);
+
+        // Prominent Thứ Pill right on the Left Calendar Wing
+        String wdStr = s.weekdayUpper + " • " + s.englishWeekday;
+        Paint wdTxt = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+        wdTxt.setTextAlign(Paint.Align.CENTER);
+        wdTxt.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
+        wdTxt.setTextSize(26f * sc);
+        wdTxt.setLetterSpacing(0.10f);
+        float wdW = Math.min(splitX - 120f * sc, wdTxt.measureText(wdStr) + 56f * sc);
+        RectF wdR = new RectF(leftCx - wdW * 0.5f, bodyTop + 92f * sc, leftCx + wdW * 0.5f, bodyTop + 144f * sc);
+        Paint wdBg = new Paint(Paint.ANTI_ALIAS_FLAG);
+        wdBg.setColor(s.isFestive ? Color.argb(236, 184, 24, 32) : Color.argb(232, 255, 250, 240));
+        c.drawRoundRect(wdR, 26f * sc, 26f * sc, wdBg);
+        Paint wdSt = new Paint(Paint.ANTI_ALIAS_FLAG);
+        wdSt.setStyle(Paint.Style.STROKE);
+        wdSt.setStrokeWidth(2.4f * sc);
+        wdSt.setColor(s.isFestive ? Color.parseColor("#F3C868") : Color.argb(160, 196, 134, 42));
+        c.drawRoundRect(wdR, 26f * sc, 26f * sc, wdSt);
+        wdTxt.setColor(s.isFestive ? Color.parseColor("#FFEBAE") : Color.parseColor("#0E6B78"));
+        c.drawText(wdStr, leftCx, wdR.centerY() + 9.5f * sc, wdTxt);
+
+        // Giant Crisp 4K Solar Day Number
+        float numSize = 310f * sc;
+        float numY = wdR.bottom + numSize * 0.90f;
+        String dayStr = String.valueOf(s.solarDay);
+        Paint haloP = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+        haloP.setTextAlign(Paint.Align.CENTER);
+        haloP.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
+        haloP.setTextSize(numSize);
+        haloP.setStyle(Paint.Style.STROKE);
+        haloP.setStrokeWidth(14f * sc);
+        haloP.setStrokeJoin(Paint.Join.ROUND);
+        haloP.setColor(Color.argb(235, 255, 252, 245));
+        c.drawText(dayStr, leftCx, numY, haloP);
+
+        Paint numP = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+        numP.setTextAlign(Paint.Align.CENTER);
+        numP.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
+        numP.setTextSize(numSize);
+        if (s.isFestive) {
+            numP.setShader(new LinearGradient(0, numY - numSize, 0, numY,
+                Color.parseColor("#E3242B"), Color.parseColor("#A51018"), Shader.TileMode.CLAMP));
+        } else {
+            numP.setShader(new LinearGradient(0, numY - numSize, 0, numY,
+                Color.parseColor("#0F7A84"), Color.parseColor("#084F5A"), Shader.TileMode.CLAMP));
+        }
+        c.drawText(dayStr, leftCx, numY, numP);
+
+        // Below-Numeral Quote / Holiday Pill
+        String qText = (s.holidayName != null && !s.holidayName.isEmpty())
+            ? ("✦ " + s.holidayName + " ✦")
+            : ("“" + s.quote + "”");
+        Paint qP = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+        qP.setTextAlign(Paint.Align.CENTER);
+        qP.setTypeface(Typeface.create(Typeface.SERIF, Typeface.ITALIC));
+        qP.setTextSize(25f * sc);
+        String qEllip = ellipsize(qText, qP, splitX - 140f * sc);
+        float qW = qP.measureText(qEllip) + 52f * sc;
+        RectF qR = new RectF(leftCx - qW * 0.5f, numY + 26f * sc, leftCx + qW * 0.5f, numY + 80f * sc);
+        Paint qBg = new Paint(Paint.ANTI_ALIAS_FLAG);
+        qBg.setColor(Color.argb(228, 255, 250, 240));
+        c.drawRoundRect(qR, 27f * sc, 27f * sc, qBg);
+        qP.setColor(s.holidayName != null ? Color.parseColor("#B51F29") : Color.parseColor("#4D3828"));
+        c.drawText(qEllip, leftCx, qR.centerY() + 8.5f * sc, qP);
+        c.restore();
+
+        // RIGHT WING (46%): Warm Silk Parchment Panel with Clock + Lunar 3D + Can Chi + Giờ Hoàng Đạo
+        Paint rightBg = new Paint(Paint.ANTI_ALIAS_FLAG);
+        rightBg.setShader(new LinearGradient(splitX, bodyTop, splitX, H,
+            Color.parseColor("#FFFBF2"), Color.parseColor("#F8ECD5"), Shader.TileMode.CLAMP));
+        c.drawRect(splitX, bodyTop, W + 30f * sc, H + 30f * sc, rightBg);
+
+        Paint divP = new Paint(Paint.ANTI_ALIAS_FLAG);
+        divP.setColor(Color.argb(150, 208, 158, 66));
+        divP.setStrokeWidth(3f * sc);
+        c.drawLine(splitX, bodyTop, splitX, H, divP);
+
+        final float rx1 = splitX + 44f * sc;
+        final float rx2 = W - 44f * sc;
+        final float rw = rx2 - rx1;
+
+        // 1. Crimson-Gold Live Clock Card
+        RectF clkR = new RectF(rx1, bodyTop + 36f * sc, rx2, bodyTop + 206f * sc);
+        Paint clkBg = new Paint(Paint.ANTI_ALIAS_FLAG);
+        clkBg.setShader(new LinearGradient(clkR.left, clkR.top, clkR.right, clkR.bottom,
+            Color.parseColor("#A8141C"), Color.parseColor("#7A0B11"), Shader.TileMode.CLAMP));
+        c.drawRoundRect(clkR, 24f * sc, 24f * sc, clkBg);
+        Paint clkSt = new Paint(Paint.ANTI_ALIAS_FLAG);
+        clkSt.setStyle(Paint.Style.STROKE);
+        clkSt.setStrokeWidth(2.4f * sc);
+        clkSt.setColor(Color.parseColor("#ECC066"));
+        c.drawRoundRect(clkR, 24f * sc, 24f * sc, clkSt);
+
+        Paint clkTxt = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+        clkTxt.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
+        clkTxt.setTextSize(86f * sc);
+        clkTxt.setColor(Color.parseColor("#FFE7A3"));
+        c.drawText(clockStr != null ? clockStr : "00:00", clkR.left + 32f * sc, clkR.top + 108f * sc, clkTxt);
+
+        Paint clkSub = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+        clkSub.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
+        clkSub.setTextSize(22f * sc);
+        clkSub.setColor(Color.argb(235, 255, 244, 222));
+        c.drawText("Năm " + s.yearCanChi + " • " + s.statusLabel + " (" + s.scorePct + "%)",
+            clkR.left + 32f * sc, clkR.bottom - 24f * sc, clkSub);
+
+        // 2. Central Lunar + Solar Month Card
+        RectF midR = new RectF(rx1, clkR.bottom + 28f * sc, rx2, H - 236f * sc);
+        Paint midBg = new Paint(Paint.ANTI_ALIAS_FLAG);
+        midBg.setColor(Color.argb(225, 255, 252, 244));
+        c.drawRoundRect(midR, 24f * sc, 24f * sc, midBg);
+        Paint midSt = new Paint(Paint.ANTI_ALIAS_FLAG);
+        midSt.setStyle(Paint.Style.STROKE);
+        midSt.setStrokeWidth(2f * sc);
+        midSt.setColor(Color.argb(120, 212, 162, 66));
+        c.drawRoundRect(midR, 24f * sc, 24f * sc, midSt);
+
+        float colSplit = midR.left + midR.width() * 0.56f;
+        Paint pYr = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+        pYr.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
+        pYr.setTextSize(52f * sc);
+        pYr.setColor(Color.parseColor("#C84B1C"));
+        c.drawText(String.valueOf(s.solarYear), midR.left + 28f * sc, midR.top + 68f * sc, pYr);
+
+        Paint pSm = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+        pSm.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
+        pSm.setTextSize(28f * sc);
+        pSm.setColor(Color.parseColor("#9A1B20"));
+        c.drawText(s.solarMonthUpper + " • " + s.englishMonth, midR.left + 28f * sc, midR.top + 112f * sc, pSm);
+
+        Paint pLm = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+        pLm.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
+        pLm.setTextSize(23f * sc);
+        pLm.setColor(Color.parseColor("#0D6A74"));
+        c.drawText(s.lunarMonthUpper, midR.left + 28f * sc, midR.top + 150f * sc, pLm);
+
+        Paint pCc = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+        pCc.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
+        pCc.setTextSize(22f * sc);
+        pCc.setColor(Color.parseColor("#3A2B20"));
+        String[] ccLines = {
+            "• Tháng " + s.monthCanChi,
+            "• Ngày " + s.dayCanChi,
+            "• Giờ đầu " + s.firstHourCanChi,
+            "• Hành " + s.napAmElement + " • Trực " + s.trucName,
+            "• " + s.tu28Name + " • Tuần " + String.format(Locale.US, "%02d", s.blocWeekNum)
+        };
+        float ccY = midR.top + 198f * sc;
+        for (String line : ccLines) {
+            c.drawText(ellipsize(line, pCc, colSplit - midR.left - 34f * sc), midR.left + 28f * sc, ccY, pCc);
+            ccY += 36f * sc;
+        }
+
+        // Right half of Mid Card: Giant 3D Turquoise Lunar Day
+        float lunarCx = (colSplit + midR.right) * 0.5f;
+        Paint alLbl = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+        alLbl.setTextAlign(Paint.Align.CENTER);
+        alLbl.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
+        alLbl.setTextSize(24f * sc);
+        alLbl.setColor(Color.parseColor("#8C6239"));
+        c.drawText("NGÀY ÂM LỊCH", lunarCx, midR.top + 78f * sc, alLbl);
+
+        Paint lunP = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+        lunP.setTextAlign(Paint.Align.CENTER);
+        lunP.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
+        lunP.setTextSize(156f * sc);
+        lunP.setColor(Color.parseColor("#0A586B"));
+        c.drawText(String.valueOf(s.lunarDay), lunarCx + 5f * sc, midR.centerY() + 72f * sc, lunP);
+        lunP.setColor((s.lunarDay == 1 || s.lunarDay == 15) ? Color.parseColor("#D62828") : Color.parseColor("#2AB7CA"));
+        c.drawText(String.valueOf(s.lunarDay), lunarCx, midR.centerY() + 66f * sc, lunP);
+
+        Paint dirP = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+        dirP.setTextAlign(Paint.Align.CENTER);
+        dirP.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
+        dirP.setTextSize(22f * sc);
+        dirP.setColor(Color.parseColor("#9A5B10"));
+        c.drawText("↗ Xuất hành: " + s.departureDir, lunarCx, midR.bottom - 34f * sc, dirP);
+
+        // 3. Bottom Giờ Hoàng Đạo & Brand Strip
+        RectF hdR = new RectF(rx1, midR.bottom + 24f * sc, rx2, H - 72f * sc);
+        Paint hdBg = new Paint(Paint.ANTI_ALIAS_FLAG);
+        hdBg.setColor(Color.argb(225, 255, 251, 240));
+        c.drawRoundRect(hdR, 20f * sc, 20f * sc, hdBg);
+        c.drawRoundRect(hdR, 20f * sc, 20f * sc, midSt);
+
+        Paint hdLbl = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+        hdLbl.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
+        hdLbl.setTextSize(22f * sc);
+        hdLbl.setColor(Color.parseColor("#A51C22"));
+        c.drawText("✦ GIỜ HOÀNG ĐẠO TRONG NGÀY", hdR.left + 26f * sc, hdR.top + 42f * sc, hdLbl);
+
+        Paint hdVal = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+        hdVal.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
+        hdVal.setTextSize(25f * sc);
+        hdVal.setColor(Color.parseColor("#2B1D14"));
+        c.drawText(ellipsize(s.hoangDaoHoursCompact, hdVal, rw - 52f * sc), hdR.left + 26f * sc, hdR.top + 90f * sc, hdVal);
+
+        Paint brandP = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+        brandP.setTextAlign(Paint.Align.CENTER);
+        brandP.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
+        brandP.setTextSize(19f * sc);
+        brandP.setColor(Color.parseColor("#8B6534"));
+        c.drawText("Tinh Hoa Việt Nam • Phát triển miễn phí bởi MK-XDNHA (mk-xd.com)", (rx1 + rx2) * 0.5f, H - 28f * sc, brandP);
+
+        c.restore();
     }
 
     private static String ellipsize(String text, Paint paint, float maxWidth) {

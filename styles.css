@@ -5020,6 +5020,507 @@ body.lfs-open {
     width: 34px;
     height: 34px;
   }
+  #lfs-layout-btn,
+  #lfs-oled-btn {
+    display: none !important;
+  }
+}
+
+/* ============================================================================
+   4K SMART TV / ANDROID TV MODE & 16:9 WALL CALENDAR (v1.9.0)
+   ============================================================================ */
+
+.topbar-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.tv-mode-toggle {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+  font-size: 12.5px;
+  font-weight: 700;
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+}
+
+@media (min-width: 1024px) {
+  .tv-mode-toggle {
+    display: inline-flex;
+  }
+}
+
+html[data-tv="true"] .tv-mode-toggle {
+  display: inline-flex;
+}
+
+.tv-mode-toggle.is-active {
+  background: linear-gradient(135deg, #c62828, #8e1419);
+  color: #ffe9a8;
+  box-shadow: 0 4px 14px rgba(176, 26, 33, 0.35), inset 0 1px 0 rgba(255, 232, 168, 0.4);
+}
+
+/* Default portrait wrappers: invisible to flex layout so mobile/portrait stays 100% identical */
+.lfs-content-grid,
+.lfs-side-panel {
+  display: contents;
+}
+
+.lfs-tv-clock-bar,
+.lfs-tv-insights {
+  display: none;
+}
+
+/* Prominent Day-of-Week badge directly on the Calendar Sheet (above giant solar numeral) */
+.lfs-hero-weekday {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 15px;
+  margin-bottom: clamp(4px, 0.9dvh, 10px);
+  border-radius: 999px;
+  background: rgba(255, 250, 240, 0.88);
+  border: 1.5px solid rgba(196, 134, 42, 0.55);
+  box-shadow: 0 3px 10px rgba(72, 42, 14, 0.10);
+  color: #0e6b78;
+  font-size: clamp(11px, 1.55dvh, 15px);
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.lfs-hero-weekday.is-sunday {
+  background: linear-gradient(135deg, rgba(198, 30, 38, 0.92), rgba(148, 16, 22, 0.94));
+  border-color: #f3c868;
+  color: #ffebae;
+}
+
+/* --- WIDESCREEN / 4K TV LIVING ROOM DASHBOARD (>= 1440px or TV mode) --- */
+@media (min-width: 1440px) {
+  .neu-shell {
+    max-width: min(92vw, 1680px);
+    padding: 32px 38px;
+  }
+  .cal-tv-split {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 26px;
+    align-items: start;
+  }
+  .cal-tv-split .lich-to-sheet {
+    margin-bottom: 0;
+  }
+  .cal-right-column {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .cal-right-column .cal-grid-tray {
+    margin-bottom: 0;
+  }
+}
+
+html[data-tv="true"] {
+  font-size: clamp(16px, 1.02vw, 22px);
+}
+
+html[data-tv="true"] body {
+  padding: clamp(18px, 2.6vh, 44px) clamp(24px, 3.2vw, 64px) clamp(28px, 3.5vh, 56px);
+}
+
+html[data-tv="true"] .neu-shell {
+  max-width: min(94vw, 1860px);
+  padding: clamp(24px, 2.5vw, 44px);
+}
+
+html[data-tv="true"] .cal-tv-split {
+  display: grid;
+  grid-template-columns: 1.16fr 0.84fr;
+  gap: clamp(20px, 2vw, 36px);
+  align-items: start;
+}
+
+html[data-tv="true"] .cal-tv-split .lich-to-sheet {
+  margin-bottom: 0;
+}
+
+html[data-tv="true"] .cal-right-column {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+html[data-tv="true"] .cal-right-column .cal-grid-tray {
+  margin-bottom: 0;
+}
+
+html[data-tv="true"] .main-tab-btn,
+html[data-tv="true"] .neu-btn,
+html[data-tv="true"] .cal-day {
+  min-height: 46px;
+}
+
+html[data-tv="true"] .cal-day-num {
+  font-size: clamp(16px, 1.15vw, 24px);
+}
+
+html[data-tv="true"] .cal-day-lunar {
+  font-size: clamp(11px, 0.78vw, 15px);
+}
+
+/* Golden 4K TV Remote D-Pad Focus Ring (visible from 3m away) */
+html[data-tv="true"] :focus-visible,
+.tv-focused {
+  outline: 3.5px solid #f5b942 !important;
+  outline-offset: 3px !important;
+  box-shadow:
+    0 0 0 7px rgba(245, 185, 66, 0.34),
+    0 10px 28px rgba(0, 0, 0, 0.22) !important;
+  transform: scale(1.025);
+  z-index: 6;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+/* --- CHẾ ĐỘ LỊCH TREO TƯỜNG 4K 16:9 (WIDESCREEN TV FULL-SCREEN) --- */
+.lfs-poster.is-oled-shift {
+  transform: translate3d(var(--oled-x, 0px), var(--oled-y, 0px), 0);
+  transition: transform 2.4s ease-in-out;
+}
+
+.lfs-poster.is-tv-wide {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-width: 100vw;
+  max-height: 100dvh;
+  aspect-ratio: auto;
+  border-radius: 0;
+  box-shadow: none;
+  background-image: none !important;
+  background-color: #fbf2e1;
+}
+
+.lfs-poster.is-tv-wide .lfs-khanh-bar {
+  padding: clamp(10px, 1.4dvh, 22px) clamp(24px, 3vw, 60px);
+}
+
+.lfs-poster.is-tv-wide .lfs-khanh-pill {
+  font-size: clamp(14px, 2.05dvh, 30px);
+  padding: clamp(5px, 0.7dvh, 12px) clamp(24px, 2.4vw, 48px);
+  gap: clamp(12px, 1.2vw, 24px);
+}
+
+.lfs-poster.is-tv-wide .lfs-khanh-emblem {
+  width: clamp(24px, 3dvh, 42px);
+  height: clamp(24px, 3dvh, 42px);
+  font-size: clamp(14px, 1.8dvh, 26px);
+}
+
+.lfs-poster.is-tv-wide .lfs-hud {
+  top: clamp(56px, 8.2dvh, 118px);
+  padding: clamp(6px, 0.8dvh, 14px) clamp(12px, 1.2vw, 22px);
+  gap: clamp(6px, 0.6vw, 12px);
+}
+
+.lfs-poster.is-tv-wide .lfs-hud-btn,
+.lfs-poster.is-tv-wide .lfs-hud-select {
+  height: clamp(34px, 4.2dvh, 56px);
+  min-width: clamp(34px, 4.2dvh, 56px);
+  font-size: clamp(13px, 1.6dvh, 22px);
+  padding: 0 clamp(10px, 0.9vw, 18px);
+}
+
+.lfs-poster.is-tv-wide .lfs-content-grid {
+  display: grid;
+  grid-template-columns: 54% 46%;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+}
+
+/* Cánh Trái (54%): Tranh 4 Mùa HD + Thứ + Số Dương Lịch Siêu Lớn + Danh Ngôn */
+.lfs-poster.is-tv-wide .lfs-hero-stage {
+  height: 100%;
+  background-color: #fdf2e0;
+  background-image: var(--lfs-art-url, none);
+  background-size: 100% auto;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+  padding: clamp(12px, 1.8dvh, 30px) clamp(24px, 2.8vw, 56px);
+  justify-content: flex-start;
+}
+
+.lfs-poster.is-tv-wide[data-season="summer"] .lfs-hero-stage { background-color: #eef9f6; }
+.lfs-poster.is-tv-wide[data-season="autumn"] .lfs-hero-stage { background-color: #fdf3e3; }
+.lfs-poster.is-tv-wide[data-season="winter"] .lfs-hero-stage { background-color: #eff5fa; }
+
+.lfs-poster.is-tv-wide .lfs-greeting {
+  font-size: clamp(22px, 3.1dvh, 46px);
+}
+
+.lfs-poster.is-tv-wide .lfs-brand-seal {
+  padding: clamp(6px, 0.9dvh, 14px) clamp(12px, 1.1vw, 22px);
+}
+
+.lfs-poster.is-tv-wide .lfs-seal-top {
+  font-size: clamp(11px, 1.4dvh, 20px);
+}
+
+.lfs-poster.is-tv-wide .lfs-seal-main {
+  font-size: clamp(14px, 1.9dvh, 28px);
+}
+
+.lfs-poster.is-tv-wide .lfs-seal-sub {
+  font-size: clamp(10px, 1.25dvh, 18px);
+}
+
+.lfs-poster.is-tv-wide .lfs-center-canvas {
+  margin-top: 0;
+}
+
+.lfs-poster.is-tv-wide .lfs-hero-weekday {
+  padding: clamp(5px, 0.8dvh, 12px) clamp(20px, 2vw, 38px);
+  margin-bottom: clamp(4px, 0.9dvh, 16px);
+  font-size: clamp(16px, 2.3dvh, 34px);
+  letter-spacing: 0.14em;
+  border-width: 2px;
+}
+
+.lfs-poster.is-tv-wide .lfs-big-day {
+  font-size: clamp(124px, 22.5dvh, 320px);
+  line-height: 0.88;
+}
+
+.lfs-poster.is-tv-wide .lfs-sub-ribbon {
+  max-width: 82%;
+  margin-top: clamp(8px, 1.2dvh, 22px);
+  padding: clamp(7px, 1dvh, 16px) clamp(18px, 1.8vw, 34px);
+  font-size: clamp(15px, 2dvh, 28px);
+}
+
+/* Cánh Phải (46%): Đồng Hồ 4K + Khối Âm Lịch 3 Cột + Phong Thủy Hợp Tuổi */
+.lfs-poster.is-tv-wide .lfs-side-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(10px, 1.6dvh, 24px);
+  height: 100%;
+  min-height: 0;
+  padding: clamp(16px, 2.4dvh, 38px) clamp(20px, 2.4vw, 48px) clamp(14px, 2dvh, 32px);
+  background: linear-gradient(180deg, #fffbf2 0%, #f9eed9 100%);
+  border-left: 2px solid rgba(208, 158, 66, 0.55);
+  box-shadow: inset 10px 0 24px rgba(120, 72, 20, 0.06);
+  overflow: hidden;
+}
+
+.lfs-poster.is-tv-wide .lfs-tv-clock-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: clamp(12px, 1.6dvh, 24px) clamp(16px, 1.6vw, 28px);
+  border-radius: clamp(14px, 1.2vw, 22px);
+  background: linear-gradient(135deg, #a8141c 0%, #7d0c12 100%);
+  border: 1.5px solid #ecc066;
+  box-shadow: 0 8px 22px rgba(112, 14, 20, 0.22);
+  color: #fff6e5;
+  flex-shrink: 0;
+}
+
+.lfs-tv-clock-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.lfs-tv-time {
+  font-size: clamp(32px, 5.4dvh, 84px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  font-variant-numeric: tabular-nums;
+  color: #ffe7a3;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.lfs-tv-hour-cc {
+  font-size: clamp(13px, 1.65dvh, 24px);
+  font-weight: 600;
+  color: rgba(255, 244, 222, 0.92);
+}
+
+.lfs-tv-clock-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  text-align: right;
+}
+
+.lfs-tv-profile-pill {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 227, 148, 0.42);
+  font-size: clamp(12px, 1.5dvh, 21px);
+  font-weight: 700;
+  color: #fff6e5;
+  white-space: nowrap;
+}
+
+.lfs-tv-score-pill {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f3c868, #d48d1e);
+  color: #3a1806;
+  font-size: clamp(12px, 1.45dvh, 20px);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.lfs-poster.is-tv-wide .lfs-footer-3col {
+  flex: 1 1 auto;
+  background: rgba(255, 252, 244, 0.82);
+  border: 1.5px solid rgba(212, 162, 66, 0.45);
+  border-radius: clamp(14px, 1.2vw, 22px);
+  padding: clamp(16px, 2.4dvh, 36px) clamp(16px, 1.6vw, 32px);
+  grid-template-columns: 31% 27% 42%;
+  gap: clamp(10px, 1.1vw, 22px);
+  align-items: center;
+}
+
+.lfs-poster.is-tv-wide .lfs-year-badge {
+  font-size: clamp(32px, 4.8dvh, 72px);
+  line-height: 1;
+}
+
+.lfs-poster.is-tv-wide .lfs-solar-month {
+  font-size: clamp(18px, 2.6dvh, 38px);
+  margin-top: 4px;
+}
+
+.lfs-poster.is-tv-wide .lfs-solar-month-en,
+.lfs-poster.is-tv-wide .lfs-lunar-month {
+  font-size: clamp(14px, 2dvh, 28px);
+}
+
+.lfs-poster.is-tv-wide .lfs-canchi-list {
+  font-size: clamp(14px, 1.95dvh, 27px);
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.lfs-poster.is-tv-wide .lfs-weekday-vn {
+  font-size: clamp(20px, 2.9dvh, 42px);
+}
+
+.lfs-poster.is-tv-wide .lfs-weekday-en {
+  font-size: clamp(13px, 1.85dvh, 26px);
+}
+
+.lfs-poster.is-tv-wide .lfs-lunar-day-3d {
+  font-size: clamp(68px, 11.2dvh, 164px);
+  margin-top: 6px;
+}
+
+.lfs-poster.is-tv-wide .lfs-al-chip,
+.lfs-poster.is-tv-wide .lfs-quality-mini {
+  font-size: clamp(13px, 1.85dvh, 26px);
+  padding: 3px 11px;
+}
+
+.lfs-poster.is-tv-wide .lfs-week-pill,
+.lfs-poster.is-tv-wide .lfs-doy {
+  font-size: clamp(13px, 1.85dvh, 26px);
+}
+
+.lfs-poster.is-tv-wide .lfs-ws-cell {
+  font-size: clamp(12.5px, 1.75dvh, 24px);
+  padding: clamp(5px, 0.7dvh, 12px) 2px;
+}
+
+.lfs-poster.is-tv-wide .lfs-solar-terms,
+.lfs-poster.is-tv-wide .lfs-meta-row,
+.lfs-poster.is-tv-wide .lfs-hd-box {
+  font-size: clamp(13.5px, 1.88dvh, 26px);
+  line-height: 1.45;
+  padding-right: 0;
+}
+
+.lfs-poster.is-tv-wide .lfs-tv-insights {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.1dvh, 16px);
+  flex-shrink: 0;
+}
+
+.lfs-tv-lucky-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: clamp(6px, 0.7vw, 14px);
+}
+
+.lfs-tv-lucky-item {
+  padding: clamp(8px, 1.1dvh, 16px) clamp(8px, 0.8vw, 14px);
+  border-radius: 12px;
+  background: rgba(255, 253, 247, 0.88);
+  border: 1px solid rgba(208, 158, 66, 0.36);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.lfs-tv-lucky-k {
+  font-size: clamp(10px, 1.25dvh, 17px);
+  font-weight: 700;
+  color: #8b6844;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.lfs-tv-lucky-v {
+  font-size: clamp(12.5px, 1.6dvh, 23px);
+  font-weight: 800;
+  color: #2b1d14;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lfs-tv-event-line {
+  padding: clamp(7px, 1dvh, 14px) clamp(12px, 1.2vw, 20px);
+  border-radius: 12px;
+  background: rgba(196, 67, 67, 0.09);
+  border: 1px solid rgba(196, 67, 67, 0.25);
+  color: #8b1e24;
+  font-size: clamp(12px, 1.55dvh, 22px);
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lfs-tv-remote-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: clamp(5px, 0.7dvh, 10px) clamp(10px, 1vw, 18px);
+  border-radius: 999px;
+  background: rgba(44, 28, 20, 0.08);
+  color: #6b523c;
+  font-size: clamp(10.5px, 1.3dvh, 18px);
+  font-weight: 700;
+}
+
+.lfs-poster.is-tv-wide .lfs-peel-corner {
+  display: none;
 }
 
 

@@ -47,13 +47,19 @@
           </div>
         </div>
 
-        <button type="button" class="active-profile-pill" id="top-profile-btn" title="Chuyển nhanh hồ sơ tuổi">
-          <span class="profile-avatar-mini" id="top-profile-avatar">Thân</span>
-          <span class="profile-meta-mini">
-            <strong id="top-profile-name">Gia chủ</strong>
-            <span id="top-profile-sub">Canh Thân (1980)</span>
-          </span>
-        </button>
+        <div class="topbar-actions">
+          <button type="button" class="neu-btn tv-mode-toggle" id="tv-mode-btn" title="Bật/tắt chế độ Tivi 4K & Điều khiển Remote" aria-label="Chế độ Tivi 4K" aria-pressed="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="14" rx="2.5"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="18" x2="12" y2="21"/></svg>
+            <span>TV 4K</span>
+          </button>
+          <button type="button" class="active-profile-pill" id="top-profile-btn" title="Chuyển nhanh hồ sơ tuổi">
+            <span class="profile-avatar-mini" id="top-profile-avatar">Thân</span>
+            <span class="profile-meta-mini">
+              <strong id="top-profile-name">Gia chủ</strong>
+              <span id="top-profile-sub">Canh Thân (1980)</span>
+            </span>
+          </button>
+        </div>
       </header>
 
       <!-- Main 4-Module Segmented Navigation -->
@@ -117,6 +123,8 @@
           </div>
         </div>
 
+        <!-- Khung 2 Cột Tự Động cho Tivi 4K / Màn Hình Rộng (Mobile & Tablet giữ nguyên 1 cột) -->
+        <div class="cal-tv-split">
         <!-- Redesigned Vietnamese Tear-Off Calendar Block (Lịch Tờ Bloc Nghệ Thuật) -->
         <article class="lich-to-sheet neu-raised" id="lich-to-sheet" aria-label="Tờ Lịch Vạn Niên">
           <!-- Gáy xé lịch (2 đinh đồng nổi + rãnh xé + nút lật từng ngày) -->
@@ -231,6 +239,7 @@
           </button>
         </article>
 
+        <div class="cal-right-column">
         <!-- Inset Calendar Grid Tray -->
         <div class="cal-grid-tray neu-inset">
           <div class="cal-weekdays" aria-hidden="true">
@@ -248,6 +257,8 @@
             <span><i class="quality-dot good"></i> Ngày Tốt</span>
             <span><i class="quality-dot bad"></i> Xung Khắc</span>
           </div>
+        </div>
+        </div>
         </div>
 
         <!-- BOTTOM UTILITY DOCK (Neatly placed below the main calendar face) -->
@@ -322,11 +333,16 @@
         <button type="button" id="lfs-sound-btn" class="lfs-hud-btn" title="Bật/tắt tiếng xé giấy" aria-label="Bật tắt âm thanh xé giấy">🔊</button>
         <button type="button" id="lfs-wake-btn" class="lfs-hud-btn" title="Giữ sáng màn hình khi để bàn" aria-label="Giữ sáng màn hình">☀</button>
         <button type="button" id="lfs-autostart-btn" class="lfs-hud-btn" title="Mở sẵn chế độ Full khi vào ứng dụng" aria-label="Mở sẵn chế độ Full">📌</button>
+        <button type="button" id="lfs-layout-btn" class="lfs-hud-btn lfs-hud-text" title="Chuyển bố cục Tờ Dọc / Treo Tường 16:9 TV" aria-label="Chuyển bố cục Tờ Dọc và Treo Tường 16:9">16:9 TV</button>
+        <button type="button" id="lfs-oled-btn" class="lfs-hud-btn lfs-hud-text" title="Bật/tắt chống lưu ảnh màn hình OLED 4K (Pixel Shift)" aria-label="Chống lưu ảnh OLED">OLED</button>
         <button type="button" id="lfs-wallpaper-btn" class="lfs-hud-btn lfs-hud-wallpaper" hidden title="Đặt Lịch Bloc làm Hình Nền Full 100% màn hình" aria-label="Đặt làm hình nền toàn màn hình"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="margin-right:4px;flex-shrink:0"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>Nền Full</button>
+        <button type="button" id="lfs-tv-saver-btn" class="lfs-hud-btn lfs-hud-wallpaper" hidden title="Đặt Lịch Vạn Niên 4K làm Trình bảo vệ màn hình Tivi" aria-label="Đặt trình bảo vệ màn hình Android TV">Screensaver</button>
         <button type="button" id="lfs-close-btn" class="lfs-hud-btn lfs-hud-close" title="Thoát chế độ Full (Esc)" aria-label="Thoát chế độ toàn màn hình">✕</button>
       </div>
 
-      <!-- Thân Tờ Lịch: Lời chúc, Số Dương lịch siêu lớn trên nền tranh Danh Thắng Việt Nam -->
+      <!-- Khung Nội Dung (Dọc trên Điện thoại | 2 Cánh 16:9 trên Tivi 4K) -->
+      <div class="lfs-content-grid">
+      <!-- Thân Tờ Lịch: Lời chúc, Thứ, Số Dương lịch siêu lớn trên nền tranh Danh Thắng Việt Nam -->
       <div id="lfs-hero-stage" class="lfs-hero-stage">
         <div class="lfs-top-meta">
           <div class="lfs-greeting-wrap">
@@ -340,50 +356,79 @@
         </div>
 
         <div class="lfs-center-canvas">
+          <div id="lfs-hero-weekday" class="lfs-hero-weekday" aria-label="Thứ trong tuần">THỨ BẢY • SATURDAY</div>
           <div id="lfs-big-day" class="lfs-big-day">1</div>
           <div id="lfs-left-ribbon" class="lfs-sub-ribbon"></div>
         </div>
       </div>
 
-      <!-- Chân Tờ Lịch 3 Cột Kinh Điển (Khớp 100% Lịch Bloc Việt Nam) -->
-      <footer class="lfs-footer-3col">
-        <!-- Cột Trái: Năm, Tháng Dương, Tháng Âm (Đ)/(T), 4 dòng Can Chi -->
-        <div class="lfs-col-left">
-          <div id="lfs-year-badge" class="lfs-year-badge">2027</div>
-          <div id="lfs-solar-month" class="lfs-solar-month">THÁNG MỘT</div>
-          <div id="lfs-solar-month-en" class="lfs-solar-month-en">January</div>
-          <div id="lfs-lunar-month" class="lfs-lunar-month">THÁNG MƯỜI MỘT (Đ)</div>
-          <div id="lfs-canchi-list" class="lfs-canchi-list"></div>
+      <!-- Cánh Phải 16:9 TV (Trong chế độ dọc chỉ hiển thị .lfs-footer-3col như cũ) -->
+      <div class="lfs-side-panel">
+        <!-- Đồng Hồ Phòng Khách 4K Realtime (chỉ hiện trong chế độ Treo Tường 16:9 TV) -->
+        <div id="lfs-tv-clock-bar" class="lfs-tv-clock-bar" aria-label="Đồng hồ thời gian thực">
+          <div class="lfs-tv-clock-left">
+            <div id="lfs-tv-time" class="lfs-tv-time">08:00:00</div>
+            <div id="lfs-tv-hour-cc" class="lfs-tv-hour-cc">Giờ Mậu Thìn • Hoàng Đạo</div>
+          </div>
+          <div class="lfs-tv-clock-right">
+            <span id="lfs-tv-profile-pill" class="lfs-tv-profile-pill">Gia chủ • Canh Thân (1980)</span>
+            <span id="lfs-tv-score-pill" class="lfs-tv-score-pill">Ngày Đại Cát</span>
+          </div>
         </div>
 
-        <!-- Cột Giữa: Thứ (VN + EN) & Số Âm Lịch 3D Xanh Ngọc Bích -->
-        <div class="lfs-col-center">
-          <div class="lfs-weekday-bar">
-            <span id="lfs-weekday-vn" class="lfs-weekday-vn">THỨ SÁU</span>
-            <span id="lfs-weekday-en" class="lfs-weekday-en">FRIDAY</span>
+        <!-- Chân Tờ Lịch 3 Cột Kinh Điển (Khớp 100% Lịch Bloc Việt Nam) -->
+        <footer class="lfs-footer-3col">
+          <!-- Cột Trái: Năm, Tháng Dương, Tháng Âm (Đ)/(T), 4 dòng Can Chi -->
+          <div class="lfs-col-left">
+            <div id="lfs-year-badge" class="lfs-year-badge">2027</div>
+            <div id="lfs-solar-month" class="lfs-solar-month">THÁNG MỘT</div>
+            <div id="lfs-solar-month-en" class="lfs-solar-month-en">January</div>
+            <div id="lfs-lunar-month" class="lfs-lunar-month">THÁNG MƯỜI MỘT (Đ)</div>
+            <div id="lfs-canchi-list" class="lfs-canchi-list"></div>
           </div>
-          <div class="lfs-lunar-tag-row">
-            <span class="lfs-al-chip">ÂL</span>
-            <span id="lfs-quality-mini" class="lfs-quality-mini">Hoàng Đạo</span>
-          </div>
-          <div id="lfs-lunar-day-3d" class="lfs-lunar-day-3d">24</div>
-        </div>
 
-        <!-- Cột Phải: Tuần | Ngày thứ, Dải 7 ngày, 2 Tiết khí + giờ, Hành/Trực/28 Tú, Giờ Hoàng Đạo -->
-        <div class="lfs-col-right">
-          <div class="lfs-week-head">
-            <span id="lfs-week-pill" class="lfs-week-pill">TUẦN 01</span>
-            <span id="lfs-doy" class="lfs-doy">001</span>
+          <!-- Cột Giữa: Thứ (VN + EN) & Số Âm Lịch 3D Xanh Ngọc Bích -->
+          <div class="lfs-col-center">
+            <div class="lfs-weekday-bar">
+              <span id="lfs-weekday-vn" class="lfs-weekday-vn">THỨ SÁU</span>
+              <span id="lfs-weekday-en" class="lfs-weekday-en">FRIDAY</span>
+            </div>
+            <div class="lfs-lunar-tag-row">
+              <span class="lfs-al-chip">ÂL</span>
+              <span id="lfs-quality-mini" class="lfs-quality-mini">Hoàng Đạo</span>
+            </div>
+            <div id="lfs-lunar-day-3d" class="lfs-lunar-day-3d">24</div>
           </div>
-          <div id="lfs-week-strip" class="lfs-week-strip"></div>
-          <div id="lfs-solar-terms" class="lfs-solar-terms"></div>
-          <div id="lfs-meta-row" class="lfs-meta-row"></div>
-          <div class="lfs-hd-box">
-            <span class="lfs-hd-label">✦ Giờ Hoàng Đạo:</span>
-            <span id="lfs-hd-hours" class="lfs-hd-hours"></span>
+
+          <!-- Cột Phải: Tuần | Ngày thứ, Dải 7 ngày, 2 Tiết khí + giờ, Hành/Trực/28 Tú, Giờ Hoàng Đạo -->
+          <div class="lfs-col-right">
+            <div class="lfs-week-head">
+              <span id="lfs-week-pill" class="lfs-week-pill">TUẦN 01</span>
+              <span id="lfs-doy" class="lfs-doy">001</span>
+            </div>
+            <div id="lfs-week-strip" class="lfs-week-strip"></div>
+            <div id="lfs-solar-terms" class="lfs-solar-terms"></div>
+            <div id="lfs-meta-row" class="lfs-meta-row"></div>
+            <div class="lfs-hd-box">
+              <span class="lfs-hd-label">✦ Giờ Hoàng Đạo:</span>
+              <span id="lfs-hd-hours" class="lfs-hd-hours"></span>
+            </div>
+          </div>
+        </footer>
+
+        <!-- Khối Phong Thủy Hợp Tuổi & Gợi Ý Remote (chỉ hiện trong chế độ Treo Tường 16:9 TV) -->
+        <div id="lfs-tv-insights" class="lfs-tv-insights">
+          <div id="lfs-tv-lucky-grid" class="lfs-tv-lucky-grid"></div>
+          <div id="lfs-tv-event-line" class="lfs-tv-event-line"></div>
+          <div class="lfs-tv-remote-bar" aria-hidden="true">
+            <span>◀ ▶ Đổi ngày</span>
+            <span>▲ Thanh điều khiển</span>
+            <span>0 / T Hôm nay</span>
+            <span>Back Thoát</span>
           </div>
         </div>
-      </footer>
+      </div>
+      </div>
 
       <!-- Góc Bóc Giấy 3D (Chạm để xé tờ sang ngày mai) -->
       <button type="button" id="lfs-peel-corner" class="lfs-peel-corner" title="Chạm góc để bóc tờ lịch sang ngày mai" aria-label="Bóc tờ lịch sang ngày mai">
@@ -401,5 +446,6 @@
   <script src="./tuvi_trondoi.js"></script>
   <script src="./tuoi_giadao.js"></script>
   <script src="./app.js"></script>
+  <script src="./tv.js"></script>
 </body>
 </html>

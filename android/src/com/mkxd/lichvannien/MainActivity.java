@@ -1,17 +1,21 @@
 package com.mkxd.lichvannien;
 
 import android.app.Activity;
+import android.app.UiModeManager;
 import android.app.WallpaperManager;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowInsets;
@@ -112,6 +116,11 @@ public class MainActivity extends Activity {
         }
 
         if (webView != null) {
+            if (isTelevisionDevice()) {
+                webView.setFocusable(true);
+                webView.setFocusableInTouchMode(true);
+                webView.requestFocus();
+            }
             if (savedInstanceState != null) {
                 webView.restoreState(savedInstanceState);
             } else {
@@ -357,6 +366,50 @@ public class MainActivity extends Activity {
         }
     }
 
+    boolean isTelevisionDevice() {
+        try {
+            UiModeManager uiModeManager = (UiModeManager) getSystemService(Context.UI_MODE_SERVICE);
+            if (uiModeManager != null && uiModeManager.getCurrentModeType() == Configuration.UI_MODE_TYPE_TELEVISION) {
+                return true;
+            }
+            return getPackageManager().hasSystemFeature("android.software.leanback");
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        if (event != null && event.getAction() == KeyEvent.ACTION_DOWN && webView != null) {
+            String jsKey = null;
+            switch (event.getKeyCode()) {
+                case KeyEvent.KEYCODE_CHANNEL_UP:
+                    jsKey = "ChannelUp";
+                    break;
+                case KeyEvent.KEYCODE_CHANNEL_DOWN:
+                    jsKey = "ChannelDown";
+                    break;
+                case KeyEvent.KEYCODE_MEDIA_NEXT:
+                    jsKey = "MediaTrackNext";
+                    break;
+                case KeyEvent.KEYCODE_MEDIA_PREVIOUS:
+                    jsKey = "MediaTrackPrevious";
+                    break;
+                case KeyEvent.KEYCODE_MENU:
+                    jsKey = "ContextMenu";
+                    break;
+                default:
+                    break;
+            }
+            if (jsKey != null) {
+                final String dispatchJs = "document.dispatchEvent(new KeyboardEvent('keydown',{key:'" + jsKey + "',bubbles:true,cancelable:true}));";
+                webView.evaluateJavascript(dispatchJs, null);
+                return true;
+            }
+        }
+        return super.dispatchKeyEvent(event);
+    }
+
     void openLiveWallpaperPicker() {
         runOnUiThread(() -> {
             try {
@@ -381,6 +434,21 @@ public class MainActivity extends Activity {
         });
     }
 
+    void openTvScreensaverSettings() {
+        runOnUiThread(() -> {
+            try {
+                Intent intent = new Intent(Settings.ACTION_DREAM_SETTINGS);
+                startActivity(intent);
+            } catch (Throwable t) {
+                Toast.makeText(
+                    this,
+                    "Vào Cài đặt TV → Thiết bị → Trình bảo vệ màn hình → chọn Lịch Vạn Niên 4K",
+                    Toast.LENGTH_LONG
+                ).show();
+            }
+        });
+    }
+
     private static final class AndroidBridge {
         private final MainActivity activity;
         private final Context ctx;
@@ -391,9 +459,15 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public boolean isAndroidTv() {
+            return activity != null && activity.isTelevisionDevice();
+        }
+
+        @JavascriptInterface
         public void setFullscreenMode(boolean enabled, boolean keepScreenOn) {
             if (activity != null) {
-                activity.applyFullscreenMode(enabled, keepScreenOn);
+                boolean keepAwake = keepScreenOn || (enabled && activity.isTelevisionDevice());
+                activity.applyFullscreenMode(enabled, keepAwake);
             }
         }
 
@@ -401,6 +475,13 @@ public class MainActivity extends Activity {
         public void openLiveWallpaperPicker() {
             if (activity != null) {
                 activity.openLiveWallpaperPicker();
+            }
+        }
+
+        @JavascriptInterface
+        public void openTvScreensaverSettings() {
+            if (activity != null) {
+                activity.openTvScreensaverSettings();
             }
         }
 

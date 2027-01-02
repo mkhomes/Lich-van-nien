@@ -264,7 +264,10 @@ const VisualArt = (() => {
         particles = [];
         return;
       }
-      const count = mode === 'winter' ? 28 : mode === 'autumn' ? 10 : 18;
+      const isTv = document.documentElement.getAttribute('data-tv') === 'true';
+      const count = isTv
+        ? (mode === 'winter' ? 20 : mode === 'autumn' ? 8 : 14)
+        : (mode === 'winter' ? 28 : mode === 'autumn' ? 10 : 18);
       particles = Array.from({ length: count }, () => spawnParticle(true));
       rafId = requestAnimationFrame(tick);
     }
